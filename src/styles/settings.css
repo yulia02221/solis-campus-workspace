@@ -1,0 +1,83 @@
+.settings-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start; }
+.settings-main, .settings-aside { display: grid; gap: 18px; min-width: 0; }
+.settings-aside { position: sticky; top: calc(var(--topbar-height) + 20px); }
+.settings-section { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); }
+.settings-section > header { display: flex; align-items: flex-start; gap: 12px; padding: 21px 22px 17px; border-bottom: 1px solid var(--line); }
+.settings-section__icon { display: grid; place-items: center; width: 36px; height: 36px; flex-shrink: 0; border-radius: var(--radius-sm); background: var(--surface-soft); color: var(--muted); }
+.settings-section > header h2 { font-size: 17px; }
+.settings-section > header p { margin: 5px 0 0; color: var(--muted); font-size: 11px; line-height: 1.65; }
+.settings-section > .toggle-row, .settings-section > .segmented, .settings-section > .theme-label, .settings-section > .privacy-detail, .settings-section > .model-status-row, .settings-section > .settings-footnote, .settings-section > .settings-divider, .settings-section > .data-summary, .settings-section > .data-actions, .settings-section > .form-error, .settings-section > .monitor-setting-info { margin-inline: 22px; }
+.settings-section > .toggle-row { margin-top: 19px; margin-bottom: 16px; }
+.privacy-detail { display: flex; align-items: flex-start; gap: 8px; padding: 12px 13px; border: 1px solid color-mix(in srgb, var(--success) 20%, var(--line)); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--success) 4%, var(--surface)); }
+.privacy-detail > svg { flex-shrink: 0; margin-top: 2px; color: var(--success); }
+.privacy-detail p { margin: 0; color: var(--muted); font-size: 10.5px; line-height: 1.75; }
+.model-status-row { display: flex; align-items: center; gap: 10px; margin-top: 15px; padding: 13px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-low); }
+.model-status-row__icon { display: grid; place-items: center; width: 34px; height: 34px; flex-shrink: 0; border-radius: var(--radius-sm); background: var(--primary-container); color: var(--primary); }
+.model-status-row > div { display: grid; gap: 3px; flex: 1; min-width: 0; }
+.model-status-row strong { font-size: 12px; }
+.model-status-row small { color: var(--muted); font-size: 10px; line-height: 1.5; }
+.settings-footnote { display: flex; align-items: flex-start; gap: 5px; margin-top: 12px; margin-bottom: 20px; color: var(--faint); font-size: 9.5px; line-height: 1.7; }
+.settings-footnote svg { flex-shrink: 0; margin-top: 2px; }
+.theme-label { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 20px; margin-bottom: 10px; }
+.theme-label > span:first-child { font-size: 12px; font-weight: 580; }
+.theme-label > span:last-child { color: var(--muted); font-size: 10.5px; }
+.settings-section > .segmented { margin-bottom: 18px; }
+.settings-divider { height: 1px; margin-bottom: 18px; background: var(--line); }
+.data-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; margin-top: 20px; margin-bottom: 18px; }
+.data-summary > div { display: grid; gap: 3px; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-low); }
+.data-summary strong { font-size: 20px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.data-summary span { color: var(--muted); font-size: 10px; }
+.data-actions { display: grid; gap: 10px; margin-bottom: 20px; }
+.data-actions > div { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 11px; align-items: center; padding: 13px; border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.data-action__icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--radius-sm); background: var(--surface-soft); color: var(--muted); }
+.data-actions h3 { font-size: 12px; }
+.data-actions p { margin: 4px 0 0; color: var(--muted); font-size: 10.5px; line-height: 1.6; }
+.monitor-setting-info { margin-top: 20px; margin-bottom: 20px; }
+.monitor-setting-info > p { margin: 9px 0 0; color: var(--muted); font-size: 11px; line-height: 1.75; }
+.settings-section > .privacy-detail { margin-bottom: 20px; }
+.settings-about { display: grid; gap: 14px; padding: 22px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); }
+.settings-about__mark { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--radius-md); background: var(--sidebar); color: var(--sidebar-ink); font-size: 17px; font-weight: 720; letter-spacing: -.03em; }
+.settings-about h2 { font-size: 17px; }
+.settings-about > p { margin: -7px 0 0; color: var(--muted); font-size: 11.5px; line-height: 1.75; }
+.settings-about dl { display: grid; margin: 0; border-top: 1px solid var(--line); }
+.settings-about dl > div { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.settings-about dt { color: var(--muted); font-size: 10.5px; }
+.settings-about dd { margin: 0; font-size: 10.5px; text-align: right; }
+.settings-about__rule { display: flex; align-items: flex-start; gap: 7px; padding: 11px; border-radius: var(--radius-sm); background: var(--surface-low); color: var(--muted); font-size: 10px; line-height: 1.7; }
+.settings-about__rule svg { flex-shrink: 0; margin-top: 2px; }
+.settings-help { display: flex; align-items: flex-start; gap: 8px; padding: 15px 16px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface-low); }
+.settings-help > svg { flex-shrink: 0; margin-top: 2px; color: var(--success); }
+.settings-help p { margin: 0; color: var(--muted); font-size: 10.5px; line-height: 1.7; }
+.import-confirm { display: grid; gap: 12px; }
+.import-confirm__icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: var(--radius-md); background: var(--primary-container); color: var(--primary); }
+.import-confirm h3 { font-size: 15px; overflow-wrap: anywhere; }
+.import-confirm > p { margin: -7px 0 0; color: var(--muted); font-size: 11.5px; }
+.import-warning { display: flex; align-items: flex-start; gap: 8px; padding: 12px 13px; border: 1px solid color-mix(in srgb, var(--warning) 25%, var(--line)); border-radius: var(--radius-sm); background: var(--accent-container); color: var(--muted); font-size: 10.5px; line-height: 1.7; }
+.import-warning svg { flex-shrink: 0; margin-top: 2px; color: var(--warning); }
+
+@media (max-width: 1180px) and (min-width: 761px) {
+  .settings-layout { grid-template-columns: minmax(0, 1fr) 260px; gap: 18px; }
+  .settings-section > header { padding-inline: 18px; }
+  .settings-section > .toggle-row, .settings-section > .segmented, .settings-section > .theme-label, .settings-section > .privacy-detail, .settings-section > .model-status-row, .settings-section > .settings-footnote, .settings-section > .settings-divider, .settings-section > .data-summary, .settings-section > .data-actions, .settings-section > .form-error, .settings-section > .monitor-setting-info { margin-inline: 18px; }
+  .data-actions > div { grid-template-columns: 32px minmax(0, 1fr); }
+  .data-actions > div > .button { grid-column: 2; justify-self: start; }
+}
+
+@media (max-width: 1000px) and (min-width: 761px) {
+  .settings-layout { grid-template-columns: 1fr; }
+  .settings-aside { position: static; grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 760px) {
+  .settings-layout { grid-template-columns: 1fr; gap: 16px; }
+  .settings-aside { position: static; grid-template-columns: 1fr; }
+  .settings-section > header { padding: 18px 15px 15px; }
+  .settings-section > .toggle-row, .settings-section > .segmented, .settings-section > .theme-label, .settings-section > .privacy-detail, .settings-section > .model-status-row, .settings-section > .settings-footnote, .settings-section > .settings-divider, .settings-section > .data-summary, .settings-section > .data-actions, .settings-section > .form-error, .settings-section > .monitor-setting-info { margin-inline: 15px; }
+  .settings-section > .segmented { width: calc(100% - 30px); overflow-x: auto; }
+  .data-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .data-actions > div { grid-template-columns: 32px minmax(0, 1fr); gap: 9px; padding: 12px; }
+  .data-actions > div > .button { grid-column: 2; justify-self: start; }
+  .model-status-row { align-items: flex-start; }
+  .model-status-row .status-dot-label { max-width: 80px; }
+  .settings-about { padding: 18px; }
+}

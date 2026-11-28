@@ -1,0 +1,884 @@
+.solis-app {
+  --s-ink: #1f302b;
+  --s-muted: #586b62;
+  --s-faint: #718279;
+  --s-green: #214f40;
+  --s-green-deep: #102c23;
+  --s-green-soft: #e2eee5;
+  --s-line: rgb(40 72 59 / 14%);
+  --s-surface: rgb(249 252 247 / 82%);
+  --s-shadow: 0 18px 50px rgb(27 55 43 / 14%), 0 3px 12px rgb(27 55 43 / 7%);
+  --s-shell: linear-gradient(121deg, rgb(246 251 246 / 68%), rgb(238 246 238 / 36%) 58%, rgb(224 237 226 / 34%));
+  position: fixed;
+  inset: 0;
+  display: flex;
+  gap: 8px;
+  padding: 14px;
+  overflow: hidden;
+  color: var(--s-ink);
+  background: #d8e6e0;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.55;
+  color-scheme: light;
+}
+:root[data-theme="dark"] .solis-app {
+  --s-ink: #edf5ef;
+  --s-muted: #a5b7aa;
+  --s-faint: #8fa095;
+  --s-green: #b8ddc4;
+  --s-green-deep: #162d23;
+  --s-green-soft: #223b2d;
+  --s-line: rgb(178 217 190 / 16%);
+  --s-surface: rgb(21 34 27 / 88%);
+  --s-shadow: 0 18px 50px rgb(0 0 0 / 28%), 0 3px 12px rgb(0 0 0 / 12%);
+  --s-shell: linear-gradient(121deg, rgb(27 40 33 / 95%), rgb(18 30 24 / 91%) 58%, rgb(14 25 19 / 88%));
+  background: #101c17;
+  color-scheme: dark;
+}
+:root[data-theme="dark"] .solis-main-shell { border-color: rgb(196 230 205 / 13%); box-shadow: var(--s-shadow), inset 0 1px rgb(255 255 255 / 8%); }
+:root[data-theme="dark"] .solis-primary-nav a.active { background: #d8ecdc; color: #173c2e; }
+:root[data-theme="dark"] .solis-optical-background { opacity: .32; filter: blur(1px) saturate(.68) brightness(.62); }
+.solis-app * { box-sizing: border-box; }
+.solis-app button, .solis-app input, .solis-app textarea, .solis-app select { font: inherit; }
+.solis-app button { cursor: pointer; }
+.solis-app button:disabled { cursor: not-allowed; opacity: .46; }
+.solis-app a { color: inherit; }
+.solis-app ::selection { background: #bcd8c6; color: #173c2e; }
+.solis-app :focus-visible { outline: 2px solid #3d7962; outline-offset: 3px; }
+.solis-app input:focus-visible, .solis-app textarea:focus-visible, .solis-app select:focus-visible { outline: none; border-color: #568a72; box-shadow: 0 0 0 3px rgb(63 119 94 / 12%); }
+.solis-app ::-webkit-scrollbar { width: 8px; height: 8px; }
+.solis-app ::-webkit-scrollbar-thumb { background: rgb(58 91 74 / 25%); border: 2px solid transparent; border-radius: 10px; background-clip: padding-box; }
+.solis-app ::-webkit-scrollbar-track { background: transparent; }
+.solis-optical-background { position: absolute; inset: -18px; background: #dce4ee url('/assets/optical-surface-v3.png') center / cover no-repeat; filter: blur(.4px) saturate(.94) brightness(1.035); transform: scale(1.018); pointer-events: none; }
+.solis-reminders { position: fixed; z-index: 130; right: 28px; bottom: 28px; width: min(390px, calc(100vw - 32px)); max-height: min(460px, calc(100dvh - 40px)); overflow-y: auto; border: 1px solid rgb(52 88 71 / 18%); border-radius: 14px; background: #f8fcf7; box-shadow: 0 20px 55px rgb(20 48 35 / 24%), 0 4px 14px rgb(20 48 35 / 8%); }
+.solis-reminders > header { display: flex; align-items: center; justify-content: space-between; padding: 13px 15px; border-bottom: 1px solid var(--s-line); }
+.solis-reminders > header > span { display: flex; align-items: center; gap: 8px; color: var(--s-green); font-weight: 700; }
+.solis-reminders > header small { color: var(--s-muted); font-size: 11px; }
+.solis-reminders__item { display: flex; align-items: center; gap: 10px; padding: 13px 12px 13px 15px; border-bottom: 1px solid var(--s-line); }
+.solis-reminders__item:last-child { border-bottom: 0; }
+.solis-reminders__item > svg { flex: 0 0 auto; color: #3d7962; }
+.solis-reminders__item > div { display: grid; flex: 1; min-width: 0; gap: 2px; }
+.solis-reminders__item strong { overflow: hidden; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.solis-reminders__item span { color: var(--s-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.solis-reminders__item a { flex: 0 0 auto; padding: 4px 7px; border-radius: 7px; background: #e3eee5; color: var(--s-green); font-size: 11px; font-weight: 650; text-decoration: none; }
+.solis-reminders__item a:hover { background: #d4e5d8; }
+.solis-reminders__item button { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; flex: 0 0 auto; border: 0; border-radius: 7px; background: transparent; color: var(--s-muted); }
+.solis-reminders__item button:hover { background: rgb(42 81 64 / 8%); color: var(--s-green); }
+.solis-reminders__error { margin: 0; padding: 13px 15px; color: #8b4135; font-size: 12px; }
+
+.solis-sidebar {
+  position: relative;
+  isolation: isolate;
+  z-index: 40;
+  display: flex;
+  flex: 0 0 var(--sidebar-width);
+  flex-direction: column;
+  width: var(--sidebar-width);
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid rgb(221 243 229 / 16%);
+  border-radius: 23px;
+  background: linear-gradient(146deg, rgb(25 36 31 / 95%), rgb(12 19 16 / 93%) 55%, rgb(28 39 33 / 92%));
+  box-shadow: 0 20px 45px rgb(12 37 27 / 22%), inset 0 1px rgb(255 255 255 / 7%);
+  color: #edf6ef;
+  backdrop-filter: blur(24px) saturate(.7);
+  transition: flex-basis 220ms ease, width 220ms ease;
+}
+.solis-sidebar::before { position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: url('/assets/optical-surface-v3.png') 78% 100% / auto 68% no-repeat; content: ""; filter: grayscale(1); opacity: .1; mask-image: linear-gradient(150deg, transparent 42%, #000 100%); pointer-events: none; }
+.solis-sidebar__brand { display: flex; align-items: center; gap: 6px; height: 72px; padding: 0 13px 0 17px; flex-shrink: 0; }
+.solis-brand { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 0; border: 0; background: transparent; color: inherit; text-align: left; }
+.solis-brand__mark, .solis-boot__mark { position: relative; display: block; width: 29px; height: 29px; flex: 0 0 29px; }
+.solis-brand__mark i, .solis-boot__mark i { position: absolute; inset: 5px 0; border: 1.25px solid #d9f0e1; border-radius: 50%; transform: rotate(-38deg); }
+.solis-brand__mark i:nth-child(2), .solis-boot__mark i:nth-child(2) { transform: rotate(22deg); opacity: .7; }
+.solis-brand__mark i:nth-child(3), .solis-boot__mark i:nth-child(3) { transform: rotate(82deg); opacity: .42; }
+.solis-brand__name { display: flex; align-items: baseline; gap: 7px; white-space: nowrap; font-size: 16px; font-weight: 650; letter-spacing: .02em; }
+.solis-brand__name small { color: #a9c6b4; font-size: 9px; font-weight: 600; letter-spacing: .18em; }
+.solis-icon-button { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border: 1px solid transparent; border-radius: 10px; background: transparent; color: var(--s-muted); transition: background 160ms, color 160ms, border-color 160ms; }
+.solis-icon-button:hover:not(:disabled) { background: rgb(42 81 64 / 8%); color: var(--s-green); }
+.solis-sidebar .solis-icon-button { margin-left: auto; color: #a9c6b4; }
+.solis-sidebar .solis-icon-button:hover { background: rgb(255 255 255 / 8%); color: #fff; }
+.mobile-sidebar-close { display: none; }
+.solis-sidebar__actions { display: grid; gap: 5px; padding: 0 12px 15px; flex-shrink: 0; }
+.solis-new-chat, .solis-new-project { display: flex; align-items: center; gap: 10px; width: 100%; height: 38px; padding: 0 12px; border: 1px solid transparent; border-radius: 11px; background: transparent; color: #d8e8dd; text-align: left; white-space: nowrap; }
+.solis-new-chat { border-color: #e3f5e5; background: #d9efdc; color: #1d4934; font-weight: 650; box-shadow: inset 0 1px rgb(255 255 255 / 55%); }
+.solis-new-chat:hover { background: #e4f6e5; color: #153e2b; }
+.solis-new-project { color: #b7cdbf; }
+.solis-new-project:hover { background: rgb(255 255 255 / 6%); color: #f1f8f3; }
+.solis-sidebar__scroll { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; padding: 0 10px 12px; }
+.solis-nav-group { margin: 10px 0 18px; }
+.solis-nav-group h2 { display: flex; align-items: center; gap: 7px; margin: 0 10px 7px; color: #8fac9a; font-size: 10px; font-weight: 600; letter-spacing: .08em; }
+.solis-chat-link, .solis-project__toggle { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 35px; padding: 7px 10px; border: 0; border-radius: 9px; background: transparent; color: #c3d7ca; text-align: left; white-space: nowrap; }
+.solis-chat-link span, .solis-project__toggle span { overflow: hidden; text-overflow: ellipsis; }
+.solis-chat-link svg, .solis-project__toggle svg { flex-shrink: 0; }
+.solis-chat-link:hover, .solis-project__toggle:hover { background: rgb(255 255 255 / 6%); color: #f3faf5; }
+.solis-chat-link.is-active, .solis-project__toggle.is-active { background: rgb(208 237 217 / 13%); color: #fff; }
+.solis-project__toggle > svg:first-child { transition: transform 160ms; }
+.solis-project__toggle > svg.is-closed { transform: rotate(-90deg); }
+.solis-project__children { position: relative; display: grid; gap: 2px; margin: 2px 0 6px 17px; padding-left: 11px; }
+.solis-project__children::before { content: ""; position: absolute; top: 4px; bottom: 5px; left: 0; width: 1px; background: rgb(206 231 215 / 15%); }
+.solis-project__children > button { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 5px 8px; overflow: hidden; border: 0; border-radius: 8px; background: transparent; color: #b7cdbf; text-align: left; white-space: nowrap; }
+.solis-project__children > button span { overflow: hidden; text-overflow: ellipsis; }
+.solis-project__children > button:hover, .solis-project__children > button.is-active { background: rgb(255 255 255 / 6%); color: #fff; }
+.solis-project__materials { display: grid; gap: 2px; padding: 5px 8px; color: #90ac9b; }
+.solis-project__materials > span { display: flex; align-items: center; gap: 7px; font-size: 11px; }
+.solis-project__materials a { display: flex; align-items: center; gap: 7px; padding: 4px 0; overflow: hidden; color: #b7cdbf; font-size: 12px; white-space: nowrap; }
+.solis-project__materials a span { overflow: hidden; text-overflow: ellipsis; }
+.solis-project__materials small { padding-left: 19px; color: #789684; font-size: 10px; }
+.solis-account { display: flex; align-items: center; gap: 9px; margin: 0 11px 12px; padding: 10px; border: 1px solid rgb(221 243 229 / 10%); border-radius: 13px; background: rgb(255 255 255 / 5%); color: #eaf4ed; text-align: left; flex-shrink: 0; }
+.solis-account:hover { background: rgb(255 255 255 / 9%); }
+.solis-account__avatar { display: grid; place-items: center; width: 30px; height: 30px; flex: 0 0 30px; border-radius: 10px; background: #d7e9dc; color: #254c3b; font-weight: 700; }
+.solis-account > span:nth-child(2) { display: grid; min-width: 0; flex: 1; }
+.solis-account strong { overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.solis-account small { color: #9eb7a7; font-size: 10px; }
+.solis-account > svg { color: #9eb7a7; }
+.solis-sidebar__resizer { position: absolute; z-index: 3; top: 82px; right: -3px; bottom: 76px; width: 7px; cursor: col-resize; touch-action: none; }
+.solis-sidebar__resizer::after { content: ""; position: absolute; top: 0; bottom: 0; left: 3px; width: 1px; background: transparent; transition: background 160ms; }
+.solis-sidebar__resizer:hover::after { background: rgb(211 237 220 / 35%); }
+.solis-sidebar.is-collapsed .solis-brand__name, .solis-sidebar.is-collapsed .solis-new-chat span, .solis-sidebar.is-collapsed .solis-new-project span, .solis-sidebar.is-collapsed .solis-nav-group, .solis-sidebar.is-collapsed .solis-account > span:nth-child(2), .solis-sidebar.is-collapsed .solis-account > svg { display: none; }
+.solis-sidebar.is-context-nav.is-collapsed .solis-nav-group { display: block; }
+.solis-sidebar.is-context-nav.is-collapsed .solis-nav-group h2 { display: none; }
+.solis-sidebar.is-context-nav.is-collapsed .solis-chat-link { justify-content: center; padding: 7px 0; }
+.solis-sidebar.is-context-nav.is-collapsed .solis-chat-link span { display: none; }
+.solis-sidebar.is-collapsed .solis-sidebar__brand { justify-content: center; padding: 0; }
+.solis-sidebar.is-collapsed .solis-brand { display: none; }
+.solis-sidebar.is-collapsed .sidebar-collapse { margin: 0; }
+.solis-sidebar.is-collapsed .solis-sidebar__actions { padding: 0 12px 15px; }
+.solis-sidebar.is-collapsed .solis-new-chat, .solis-sidebar.is-collapsed .solis-new-project { justify-content: center; padding: 0; }
+.solis-sidebar.is-collapsed .solis-account { justify-content: center; margin: 0 11px 12px; padding: 8px; }
+
+.solis-main-shell { position: relative; z-index: 2; display: flex; flex: 1; flex-direction: column; min-width: 0; overflow: hidden; border: 1px solid rgb(255 255 255 / 62%); border-radius: 23px; background: radial-gradient(circle at 88% -12%, rgb(255 255 255 / 24%), transparent 34%), var(--s-shell); box-shadow: var(--s-shadow), inset 0 1px rgb(255 255 255 / 68%); backdrop-filter: blur(4px) saturate(1.02); }
+.solis-topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 70px; padding: 0 23px; border-bottom: 1px solid var(--s-line); flex-shrink: 0; }
+.solis-topbar__left, .solis-topbar__actions { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.solis-topbar__page-actions { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.solis-artifact-toggle { display: inline-flex; align-items: center; gap: 7px; min-height: 34px; padding: 0 12px; border: 1px solid rgb(255 255 255 / 68%); border-radius: 10px; background: rgb(247 251 245 / 48%); box-shadow: inset 0 1px rgb(255 255 255 / 72%), 0 2px 5px rgb(33 57 44 / 7%); color: #496553; font-size: 11px; font-weight: 600; backdrop-filter: blur(10px); }
+.solis-artifact-toggle:hover { background: rgb(250 253 248 / 76%); color: #244d38; }
+.solis-artifact-toggle.is-active { border-color: #26372d; background: #26372d; color: #f1f5ee; box-shadow: inset 0 1px rgb(255 255 255 / 8%); }
+.solis-service-status { display: inline-flex; align-items: center; gap: 6px; color: #627a69; font-size: 10.5px; white-space: nowrap; }
+.solis-service-status i { width: 6px; height: 6px; border-radius: 50%; background: #4f8b61; }
+.solis-service-status.is-offline { color: #8a6535; }
+.solis-service-status.is-offline i { background: #b98542; }
+.solis-header-secondary { color: #607a68; }
+.solis-header-agent { flex-shrink: 0; }
+.solis-mobile-settings { display: none; }
+.solis-primary-nav { display: flex; align-items: center; gap: 4px; }
+.solis-primary-nav a { display: flex; align-items: center; gap: 7px; height: 35px; padding: 0 13px; border-radius: 10px; color: var(--s-muted); font-size: 13px; font-weight: 550; transition: background 160ms, color 160ms; }
+.solis-primary-nav a:hover { background: rgb(38 76 59 / 6%); color: var(--s-green); }
+.solis-primary-nav a.active { background: #25382f; color: #f1fcf4; font-weight: 650; box-shadow: inset 0 1px rgb(255 255 255 / 8%); }
+.solis-mobile-menu { display: none; }
+.solis-topbar__actions .solis-icon-button { width: 33px; height: 33px; }
+.solis-topbar__actions .is-pinned { color: #2f6d50; fill: #2f6d50; }
+.solis-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; padding: 0 15px; border: 1px solid transparent; border-radius: 11px; background: transparent; color: var(--s-ink); font-size: 13px; font-weight: 600; white-space: nowrap; transition: transform 150ms, background 150ms, border-color 150ms, box-shadow 150ms; }
+.solis-button:hover:not(:disabled) { transform: translateY(-1px); }
+.solis-button.is-primary { border-color: #234f3e; background: #234f3e; box-shadow: 0 5px 13px rgb(30 73 53 / 16%); color: #f6fcf7; }
+.solis-button.is-primary:hover:not(:disabled) { background: #193f30; box-shadow: 0 7px 17px rgb(30 73 53 / 21%); }
+.solis-button.is-secondary { border-color: var(--s-line); background: rgb(255 255 255 / 43%); color: #345345; }
+.solis-button.is-secondary:hover:not(:disabled) { border-color: rgb(44 85 65 / 25%); background: rgb(255 255 255 / 72%); }
+.solis-button.is-ghost { color: var(--s-muted); }
+.solis-button.is-ghost:hover { background: rgb(40 75 58 / 6%); }
+.solis-button.is-small { min-height: 32px; padding: 0 11px; border-radius: 9px; font-size: 12px; }
+.solis-button.is-full { width: 100%; }
+.solis-text-button { padding: 5px 7px; border: 0; background: transparent; color: #547362; font-size: 12px; }
+.solis-text-button:hover { color: #214f3d; text-decoration: underline; text-underline-offset: 3px; }
+
+.solis-home { position: relative; display: flex; flex: 1; min-height: 0; }
+.solis-conversation { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; }
+.solis-messages { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 30px clamp(22px, 4vw, 58px) 12px; scroll-behavior: smooth; }
+.solis-message-list { display: flex; flex-direction: column; gap: 26px; width: min(780px, 100%); min-height: 100%; margin: 0 auto; }
+.solis-message { display: flex; align-items: flex-start; gap: 11px; min-width: 0; }
+.solis-message > div { min-width: 0; max-width: 100%; }
+.solis-message__avatar { display: grid; place-items: center; width: 29px; height: 29px; flex: 0 0 29px; margin-top: 2px; border: 1px solid rgb(41 83 62 / 16%); border-radius: 10px; background: #e4efe5; }
+.solis-message__avatar { position: relative; }
+.solis-message__avatar i { position: absolute; inset: 7px 5px; border: 1px solid #3a6d53; border-radius: 50%; transform: rotate(-38deg); }
+.solis-message__avatar i:nth-child(2) { transform: rotate(22deg); opacity: .7; }
+.solis-message__avatar i:nth-child(3) { transform: rotate(82deg); opacity: .4; }
+.solis-message.is-user { justify-content: flex-end; padding-left: 15%; }
+.solis-user-bubble { padding: 11px 16px; border: 1px solid rgb(37 76 57 / 9%); border-radius: 18px 18px 5px 18px; background: #dfece2; color: #244334; }
+.solis-message-body { color: #2e4238; font-size: 14px; line-height: 1.75; overflow-wrap: anywhere; }
+.solis-message-body p + p { margin-top: 10px; }
+.solis-message-body ul { display: grid; gap: 4px; margin: 8px 0; padding-left: 20px; }
+.solis-message-body a { color: #2d6c4e; text-decoration: underline; text-decoration-color: rgb(45 108 78 / 35%); text-underline-offset: 3px; }
+.solis-file-link { display: inline-flex; align-items: center; gap: 6px; margin: 3px 5px 3px 0; padding: 7px 10px; border: 1px solid rgb(43 88 64 / 16%); border-radius: 10px; background: #f4faf3; text-decoration: none !important; font-weight: 600; }
+.solis-file-link:hover { background: #e7f2e7; }
+.solis-table-wrap { max-width: 100%; margin: 12px 0; overflow-x: auto; border: 1px solid var(--s-line); border-radius: 12px; background: rgb(255 255 255 / 50%); }
+.solis-table-wrap table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.solis-table-wrap th, .solis-table-wrap td { padding: 9px 12px; border-bottom: 1px solid var(--s-line); text-align: right; }
+.solis-table-wrap th:first-child, .solis-table-wrap td:first-child { text-align: left; }
+.solis-table-wrap th { background: rgb(224 237 225 / 65%); color: #456351; font-weight: 650; }
+.solis-table-wrap tr:last-child td { border-bottom: 0; }
+.solis-empty-conversation { display: grid; align-items: center; min-height: 100%; }
+.solis-project-welcome { display: grid; justify-items: center; width: min(600px, 100%); margin: auto; padding: 28px 0 20px; text-align: center; }
+.solis-project-welcome__mark { position: relative; display: block; width: 38px; height: 38px; border: 1px solid rgb(41 83 62 / 16%); border-radius: 12px; background: rgb(228 239 229 / 78%); box-shadow: 0 6px 16px rgb(42 76 57 / 6%); }
+.solis-project-welcome__mark i { position: absolute; inset: 10px 7px; border: 1px solid #3a6d53; border-radius: 50%; transform: rotate(-38deg); }
+.solis-project-welcome__mark i:nth-child(2) { transform: rotate(22deg); opacity: .7; }
+.solis-project-welcome__mark i:nth-child(3) { transform: rotate(82deg); opacity: .4; }
+.solis-project-welcome h2 { margin-top: 16px; font-size: 23px; font-weight: 640; letter-spacing: -.035em; text-wrap: balance; }
+.solis-project-welcome p { max-width: 440px; margin-top: 8px; color: var(--s-muted); font-size: 12.5px; line-height: 1.75; }
+.solis-project-welcome > div { display: grid; gap: 7px; width: 100%; margin-top: 22px; }
+.solis-project-welcome button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 43px; padding: 9px 13px; border: 1px solid var(--s-line); border-radius: 11px; background: rgb(252 254 250 / 52%); color: var(--s-ink); font-size: 12px; text-align: left; transition: border-color 160ms, background 160ms, color 160ms; }
+.solis-project-welcome button:hover { border-color: rgb(54 111 81 / 36%); background: rgb(252 254 250 / 82%); color: var(--s-green); }
+.solis-project-welcome button svg { flex-shrink: 0; color: var(--s-green); }
+.solis-message-loading { display: flex; justify-content: center; gap: 6px; padding-top: 40px; }
+.solis-message-loading span { width: 6px; height: 6px; border-radius: 50%; background: #72917d; animation: solis-pulse 1s ease-in-out infinite alternate; }
+.solis-message-loading span:nth-child(2) { animation-delay: 160ms; }
+.solis-message-loading span:nth-child(3) { animation-delay: 320ms; }
+@keyframes solis-pulse { to { opacity: .25; transform: translateY(-3px); } }
+.solis-run-trace { padding: 11px 13px; border: 1px solid var(--s-line); border-radius: 13px; background: rgb(247 251 245 / 68%); }
+.solis-run-trace__head { display: flex; align-items: center; gap: 8px; color: #476552; font-size: 12px; }
+.solis-run-trace__head > span { display: grid; place-items: center; }
+.solis-run-trace__head strong { font-weight: 650; }
+.solis-run-trace__head small { color: #728579; }
+.solis-run-trace__head button { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; padding: 4px 8px; border: 1px solid var(--s-line); border-radius: 7px; background: transparent; color: #5d7165; font-size: 11px; }
+.solis-run-steps { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.solis-run-steps > span { display: inline-flex; align-items: center; gap: 5px; padding: 4px 7px; border-radius: 7px; background: rgb(221 235 222 / 60%); color: #657b6c; font-size: 10px; }
+.solis-run-steps > span.is-active { background: #dcecdf; color: #2b6145; }
+.step-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.solis-run-trace.is-failed { border-color: rgb(167 73 58 / 22%); background: #fbefeb; }
+.solis-run-trace.is-cancelled { opacity: .75; }
+.solis-composer-zone { width: 100%; padding: 12px clamp(18px, 4vw, 55px) max(18px, env(safe-area-inset-bottom)); flex-shrink: 0; background: linear-gradient(to bottom, rgb(237 244 236 / 0%), rgb(237 244 236 / 22%) 24%, rgb(237 244 236 / 74%)); }
+.solis-composer { width: min(780px, 87%); margin: 0 auto; padding: 12px 12px 9px 15px; border: 1px solid rgb(54 91 70 / 19%); border-radius: 22px; background: rgb(252 254 250 / 88%); box-shadow: 0 12px 32px rgb(37 67 51 / 10%), 0 2px 7px rgb(37 67 51 / 5%); transition: border-color 160ms, box-shadow 160ms; }
+.solis-composer:focus-within { border-color: rgb(54 111 81 / 40%); box-shadow: 0 14px 36px rgb(37 67 51 / 13%), 0 0 0 3px rgb(74 128 99 / 7%); }
+.solis-composer textarea { display: block; width: 100%; min-height: 28px; max-height: 150px; padding: 2px 2px 7px; resize: none; overflow-y: auto; border: 0; outline: 0; background: transparent; color: var(--s-ink); line-height: 1.6; }
+.solis-composer textarea::placeholder { color: #829087; }
+.solis-composer__toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.solis-composer__tools { display: flex; align-items: center; gap: 5px; }
+.solis-mode-select { position: relative; display: inline-flex; align-items: center; gap: 5px; height: 31px; padding: 0 8px; border-radius: 8px; color: #667b6e; font-size: 11px; cursor: pointer; }
+.solis-mode-select:hover { background: rgb(40 76 58 / 5%); }
+.solis-mode-select select { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.solis-composer-add { width: 32px; height: 32px; border: 1px solid rgb(61 96 73 / 14%); border-radius: 50%; background: #f4f8f2; box-shadow: 0 2px 5px rgb(35 67 49 / 9%), inset 0 1px rgb(255 255 255 / 80%); color: #476b56; }
+.solis-composer-add:hover:not(:disabled) { border-color: rgb(61 96 73 / 22%); background: #eaf3e8; color: #214f3d; }
+.solis-send { display: grid; place-items: center; width: 35px; height: 35px; padding: 0; border: 1px solid #244f3d; border-radius: 50%; background: #244f3d; box-shadow: 0 4px 10px rgb(31 73 52 / 18%); color: #f4fff6; transition: background 150ms, transform 150ms; }
+.solis-send:hover:not(:disabled) { background: #173f2e; transform: translateY(-1px); }
+.solis-composer-meta { display: flex; justify-content: space-between; gap: 12px; width: min(780px, 87%); margin: 8px auto 0; padding: 0 5px; color: #7a8b80; font-size: 10px; }
+.solis-composer-meta span { display: inline-flex; align-items: center; gap: 5px; }
+.solis-composer-meta i { width: 5px; height: 5px; border-radius: 50%; background: #a5afa7; }
+.solis-composer-meta i.is-online { background: #4f8c66; box-shadow: 0 0 0 3px rgb(79 140 102 / 10%); }
+.solis-composer-error { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; width: min(780px, 100%); margin: 0 auto 8px; padding: 9px 11px; border: 1px solid rgb(163 76 57 / 19%); border-radius: 10px; background: #fbefeb; color: #8a4233; font-size: 12px; }
+.solis-composer-error button { padding: 0; border: 0; background: transparent; color: inherit; }
+.solis-attachment-chip { display: flex; align-items: center; gap: 7px; width: fit-content; max-width: min(780px, 100%); margin: 0 auto 8px; padding: 7px 9px; border: 1px solid var(--s-line); border-radius: 10px; background: rgb(247 251 245 / 80%); color: #466551; font-size: 11px; }
+.solis-attachment-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.solis-attachment-chip small { color: #819086; }
+.solis-attachment-chip button { display: grid; place-items: center; padding: 0; border: 0; background: transparent; color: #718277; }
+
+.solis-artifact-panel { display: flex; flex: 0 0 clamp(290px, 32%, 420px); flex-direction: column; width: clamp(290px, 32%, 420px); min-width: 0; padding: 14px 14px 18px 4px; overflow-y: auto; background: transparent; color: var(--s-ink); }
+.solis-artifact-panel__dock { --artifact-ink: #edf5ef; --artifact-muted: #a6bcad; --artifact-faint: #8ba493; --artifact-line: rgb(205 235 214 / 13%); display: flex; flex: 1; flex-direction: column; min-height: 0; overflow: hidden; border: 1px solid rgb(255 255 255 / 9%); border-radius: 19px; background: linear-gradient(140deg, rgb(46 48 46 / 98%), rgb(37 40 37 / 97%)); box-shadow: inset 0 1px rgb(255 255 255 / 4%), 0 8px 22px rgb(32 43 34 / 17%); color: var(--artifact-ink); color-scheme: dark; }
+.solis-artifact-panel ::-webkit-scrollbar-thumb { background: rgb(194 225 202 / 22%); }
+.solis-artifact-panel__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 20px 18px 13px; }
+.solis-artifact-panel__head > div:first-child { min-width: 0; }
+.solis-artifact-panel__tools { display: flex; align-items: center; gap: 3px; flex: 0 0 auto; }
+.solis-artifact-panel__tools button { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 7px; background: transparent; color: var(--artifact-muted); }
+.solis-artifact-panel__tools button:hover:not(:disabled) { background: rgb(225 244 230 / 10%); color: #f2fff4; }
+.solis-artifact-panel__tools button.is-pinned { color: #c9ef72; }
+.solis-artifact-panel__tools button:disabled { opacity: .38; }
+.solis-artifact-panel__head h2 { color: var(--artifact-ink); font-size: 14px; font-weight: 650; }
+.solis-artifact-panel__head p { max-width: 250px; margin-top: 3px; overflow: hidden; color: var(--artifact-faint); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.solis-segmented { display: flex; gap: 3px; margin: 0 16px 12px; padding: 3px; border: 1px solid var(--artifact-line); border-radius: 10px; background: rgb(4 15 9 / 24%); }
+.solis-segmented button { display: flex; align-items: center; justify-content: center; gap: 6px; flex: 1; height: 29px; border: 0; border-radius: 7px; background: transparent; color: var(--artifact-muted); font-size: 11px; }
+.solis-segmented button.is-active { background: rgb(225 244 230 / 11%); box-shadow: inset 0 0 0 1px rgb(225 244 230 / 9%); color: #f2fff4; font-weight: 650; }
+.solis-segmented button span { color: var(--artifact-faint); font-size: 9px; }
+.solis-artifact-panel__body { flex: 1; min-height: 0; overflow-y: auto; padding: 0 16px 20px; }
+.solis-panel-summary { display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 7px; padding: 12px 4px 17px; }
+.solis-panel-summary strong { color: #e8f4e9; font-size: 28px; font-weight: 600; letter-spacing: -.04em; }
+.solis-panel-summary span { color: var(--artifact-muted); font-size: 12px; }
+.solis-panel-summary small { grid-column: 1 / -1; color: var(--artifact-faint); font-size: 10px; }
+.solis-file-list { display: grid; gap: 9px; }
+.solis-file-row { display: grid; grid-template-columns: 33px minmax(0, 1fr) auto; align-items: center; gap: 9px; padding: 11px; border: 1px solid var(--artifact-line); border-radius: 13px; background: rgb(255 255 255 / 4%); }
+.solis-file-row__icon { display: grid; place-items: center; width: 33px; height: 36px; border-radius: 9px; background: rgb(197 229 205 / 9%); color: #b5d8be; }
+.solis-file-row > div:nth-child(2) { display: grid; min-width: 0; }
+.solis-file-row strong { overflow: hidden; color: var(--artifact-ink); font-size: 12px; font-weight: 620; text-overflow: ellipsis; white-space: nowrap; }
+.solis-file-row small { color: var(--artifact-faint); font-size: 9px; }
+.solis-file-row__actions { display: flex; gap: 2px; }
+.solis-file-row__actions button, .solis-file-row__actions a { display: grid; place-items: center; width: 27px; height: 27px; padding: 0; border: 0; border-radius: 7px; background: transparent; color: var(--artifact-muted); }
+.solis-file-row__actions button:hover, .solis-file-row__actions a:hover { background: rgb(225 244 230 / 9%); color: #e9f7ec; }
+.solis-file-row__project { grid-column: 2 / -1; justify-self: start; padding: 2px 0; border: 0; background: transparent; color: #9dbca8; font-size: 9px; }
+.solis-file-row__project:hover { color: #d5eadb; text-decoration: underline; text-underline-offset: 2px; }
+.solis-artifact-panel .solis-button.is-secondary { border-color: var(--artifact-line); background: rgb(255 255 255 / 5%); color: var(--artifact-ink); }
+.solis-artifact-panel .solis-button.is-secondary:hover:not(:disabled) { border-color: rgb(205 235 214 / 28%); background: rgb(255 255 255 / 9%); }
+.solis-panel-empty, .solis-small-empty { display: grid; place-items: center; padding: 34px 18px; color: var(--artifact-faint, #7e9184); text-align: center; }
+.solis-panel-empty strong { margin-top: 10px; color: var(--artifact-ink, #536d5b); font-size: 12px; }
+.solis-panel-empty p { max-width: 240px; margin-top: 5px; color: var(--artifact-muted, #7c8d81); font-size: 10px; line-height: 1.7; }
+.solis-source-list { display: grid; gap: 7px; margin-top: 12px; }
+.solis-source-row { display: flex; align-items: flex-start; gap: 9px; width: 100%; padding: 11px; border: 1px solid var(--artifact-line, var(--s-line)); border-radius: 12px; background: rgb(255 255 255 / 4%); color: inherit; text-align: left; }
+.solis-source-row:hover { background: rgb(255 255 255 / 8%); }
+.solis-source-row > span { display: grid; place-items: center; width: 28px; height: 28px; flex: 0 0 28px; border-radius: 8px; background: rgb(197 229 205 / 9%); color: #a9cfb4; }
+.solis-source-row > div { min-width: 0; }
+.solis-source-row strong { display: block; overflow: hidden; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.solis-source-row p { display: -webkit-box; margin-top: 3px; overflow: hidden; color: var(--artifact-muted, #7c8d81); font-size: 10px; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.solis-source-row small { color: var(--artifact-faint, #95a197); font-size: 9px; }
+.solis-artifact-panel :focus-visible { outline-color: #b8ddc4; }
+.solis-dialog .solis-source-row { border-color: var(--s-line); background: #f1f6ef; }
+.solis-dialog .solis-source-row:hover { background: #e8f0e6; }
+.solis-dialog .solis-source-row > span { background: #e2eee3; color: #447055; }
+.solis-source-url { display: inline-flex; align-items: center; gap: 5px; margin-bottom: 12px; color: #376a4d; font-size: 12px; text-decoration: underline; text-underline-offset: 3px; }
+.solis-source-excerpt { margin: 0 0 20px; padding: 14px; border-left: 0; border-radius: 12px; background: #edf4eb; color: #496251; font-size: 12px; line-height: 1.8; white-space: pre-wrap; }
+.solis-read-record { display: grid; grid-template-columns: 90px 1fr; gap: 10px; padding: 9px 0; border-top: 1px solid var(--s-line); font-size: 11px; }
+.solis-read-record span { color: #89968d; }
+.solis-read-record p { color: #526a59; }
+.solis-diff { max-height: 45vh; margin: 14px 0 0; padding: 14px; overflow: auto; border: 1px solid var(--s-line); border-radius: 12px; background: #f1f6ef; color: #3b5947; font: 11px/1.7 "Cascadia Code", Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.solis-modal-backdrop { position: fixed; z-index: 200; inset: 0; display: grid; place-items: center; padding: 20px; background: rgb(14 35 26 / 32%); backdrop-filter: blur(5px); animation: solis-fade-in 160ms ease-out; }
+@keyframes solis-fade-in { from { opacity: 0; } }
+.solis-dialog { width: min(460px, 100%); max-height: min(760px, 90vh); padding: 22px; overflow-y: auto; border: 1px solid rgb(255 255 255 / 70%); border-radius: 20px; background: #f6faf3; box-shadow: 0 26px 70px rgb(15 41 28 / 24%); animation: solis-dialog-in 190ms ease-out; }
+@keyframes solis-dialog-in { from { opacity: 0; transform: translateY(8px) scale(.99); } }
+.solis-dialog__header { display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; margin-bottom: 19px; }
+.solis-dialog__header h2 { font-size: 19px; }
+.solis-dialog__header p { margin-top: 5px; color: var(--s-muted); font-size: 12px; }
+.solis-dialog__actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 21px; }
+.solis-version-dialog { width: min(720px, 100%); }
+.solis-version-actions { display: flex; justify-content: flex-end; }
+.solis-field { display: grid; gap: 6px; margin-top: 13px; }
+.solis-field > span { color: #506756; font-size: 11px; font-weight: 600; }
+.solis-field input, .solis-field textarea, .solis-directory-toolbar input, .solis-directory-toolbar select { width: 100%; min-height: 40px; padding: 9px 11px; border: 1px solid rgb(49 86 65 / 18%); border-radius: 10px; background: rgb(255 255 255 / 68%); color: var(--s-ink); font-size: 12px; transition: border-color 150ms, box-shadow 150ms; }
+.solis-field textarea { min-height: 90px; resize: vertical; line-height: 1.7; }
+.solis-field input::placeholder, .solis-field textarea::placeholder { color: #95a197; }
+.solis-field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.solis-error { margin: 10px 0; padding: 9px 11px; border-radius: 9px; background: #faeae5; color: #8d4334; font-size: 11px; }
+.solis-inline-note { display: flex; align-items: flex-start; gap: 6px; margin-top: 11px; color: #7a8c7f; font-size: 10px; line-height: 1.65; }
+.solis-inline-note svg { flex-shrink: 0; margin-top: 1px; }
+.solis-muted { color: var(--s-muted); font-size: 11px; }
+
+.solis-scroll-page { flex: 1; min-height: 0; overflow-y: auto; padding: 30px clamp(22px, 3.2vw, 46px) 50px; }
+.solis-page-heading { margin-bottom: 24px; }
+.solis-page-heading > div { display: flex; align-items: center; gap: 14px; }
+.solis-profile-avatar { display: grid; place-items: center; width: 52px; height: 52px; border: 1px solid rgb(44 87 63 / 15%); border-radius: 16px; background: #deebdf; color: #315b42; font-size: 21px; font-weight: 650; }
+.solis-page-heading h1, .solis-space-heading h1 { font-size: 27px; font-weight: 650; letter-spacing: -.035em; }
+.solis-page-heading p, .solis-space-heading p { margin-top: 5px; color: var(--s-muted); font-size: 12px; }
+.solis-settings-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 18px; align-items: start; }
+.solis-settings-main, .solis-settings-aside { display: grid; gap: 18px; }
+.solis-settings-section { padding: 21px; border: 1px solid var(--s-line); border-radius: 17px; background: rgb(250 252 247 / 62%); box-shadow: 0 8px 24px rgb(35 66 49 / 5%); scroll-margin-top: 18px; }
+.solis-settings-section > header { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 18px; }
+.solis-settings-section > header > span { display: grid; place-items: center; width: 34px; height: 34px; flex: 0 0 34px; border-radius: 10px; background: #e1ede1; color: #406b50; }
+.solis-settings-section h2 { font-size: 15px; }
+.solis-settings-section header p { margin-top: 4px; color: var(--s-muted); font-size: 10px; line-height: 1.65; }
+.solis-profile-form { display: grid; grid-template-columns: 1fr 1fr; gap: 0 13px; }
+.solis-profile-form .solis-field { margin-top: 8px; }
+.solis-profile-form .is-wide { grid-column: 1 / -1; }
+.solis-form-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; grid-column: 1 / -1; margin-top: 19px; padding-top: 15px; border-top: 1px solid var(--s-line); }
+.solis-form-footer > span { display: inline-flex; align-items: center; gap: 5px; color: #7a8e7f; font-size: 10px; }
+.solis-model-choice { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.solis-model-choice button { position: relative; display: grid; grid-template-columns: 28px 1fr; align-items: center; column-gap: 8px; padding: 13px; border: 1px solid var(--s-line); border-radius: 12px; background: rgb(255 255 255 / 45%); color: #617767; text-align: left; }
+.solis-model-choice button.is-active { border-color: rgb(51 103 72 / 36%); background: #e8f1e5; color: #315a40; box-shadow: inset 0 0 0 1px rgb(51 103 72 / 8%); }
+.solis-model-choice button > svg:first-child { grid-row: 1 / 3; }
+.solis-model-choice button > svg:last-child:not(:first-child) { position: absolute; top: 9px; right: 9px; }
+.solis-model-choice strong { font-size: 12px; }
+.solis-model-choice span { font-size: 9px; }
+.solis-model-form { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; margin-top: 8px; }
+.solis-model-form .is-wide, .solis-model-form .solis-inline-note { grid-column: 1 / -1; }
+.solis-local-model { display: flex; align-items: center; gap: 13px; margin-top: 15px; padding: 15px; border-radius: 12px; background: #e8f1e5; }
+.solis-local-model > span { position: relative; width: 38px; height: 38px; flex: 0 0 38px; border-radius: 12px; background: #d3e6d5; }
+.solis-local-model > span i { position: absolute; inset: 10px 6px; border: 1px solid #4e7b5d; border-radius: 50%; transform: rotate(-38deg); }
+.solis-local-model > span i:nth-child(2) { transform: rotate(22deg); opacity: .7; }
+.solis-local-model > span i:nth-child(3) { transform: rotate(82deg); opacity: .4; }
+.solis-local-model strong { font-size: 12px; }
+.solis-local-model p { margin-top: 3px; color: #657c6b; font-size: 10px; }
+.solis-toggle-row { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0 15px; cursor: pointer; }
+.solis-toggle-row > span { display: grid; }
+.solis-toggle-row strong { font-size: 11px; }
+.solis-toggle-row small { color: #849489; font-size: 9px; }
+.solis-toggle-row input { position: absolute; opacity: 0; }
+.solis-toggle-row > i { position: relative; width: 34px; height: 20px; flex: 0 0 34px; border-radius: 20px; background: #c7d2c8; transition: background 160ms; }
+.solis-toggle-row > i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgb(27 54 38 / 20%); transition: transform 160ms; }
+.solis-toggle-row input:checked + i { background: #3b7252; }
+.solis-toggle-row input:checked + i::after { transform: translateX(14px); }
+.solis-toggle-row input:focus-visible + i { outline: 2px solid #3d7962; outline-offset: 3px; }
+.solis-memory-list { display: grid; gap: 6px; }
+.solis-memory-list > div { display: flex; align-items: flex-start; gap: 8px; padding: 9px 10px; border-radius: 9px; background: #edf3e9; }
+.solis-memory-list p { flex: 1; color: #536b59; font-size: 10px; line-height: 1.65; }
+.solis-memory-list button { padding: 1px; border: 0; background: transparent; color: #8a9a8e; }
+.solis-memory-list button:hover { color: #9b4f3d; }
+.solis-small-empty { padding: 22px 10px; }
+.solis-small-empty p { margin-top: 6px; font-size: 10px; }
+.solis-privacy-card { padding: 22px; border: 1px solid rgb(42 83 60 / 18%); border-radius: 17px; background: linear-gradient(145deg, #264f3d, #1b3e30); box-shadow: 0 12px 28px rgb(29 62 44 / 15%); color: #e7f2e9; }
+.solis-privacy-card h3 { margin-top: 13px; font-size: 15px; }
+.solis-privacy-card p { margin-top: 7px; color: #b5ccbb; font-size: 10px; line-height: 1.8; }
+.solis-toast { position: fixed; z-index: 220; right: 30px; bottom: 28px; max-width: 420px; padding: 11px 15px; border: 1px solid rgb(61 111 78 / 20%); border-radius: 11px; background: #f3faf1; box-shadow: 0 12px 32px rgb(30 59 41 / 15%); color: #376044; font-size: 12px; }
+.solis-toast.is-error { background: #fbefeb; color: #8a4233; }
+
+.solis-space-tabs { display: flex; align-items: center; gap: 5px; height: 49px; padding: 0 24px; border-bottom: 1px solid var(--s-line); flex-shrink: 0; }
+.solis-space-tabs a { display: inline-flex; align-items: center; gap: 6px; height: 31px; padding: 0 11px; border-radius: 9px; color: #708175; font-size: 11px; }
+.solis-space-tabs a:hover { background: rgb(44 83 61 / 6%); }
+.solis-space-tabs a.active { background: #e0ece0; color: #31573f; font-weight: 650; }
+.solis-space-tabs__end { margin-left: auto; color: #95a399; }
+.solis-workspace-tabs { display: flex; align-items: center; gap: 5px; height: 48px; padding: 0 24px; border-bottom: 1px solid var(--s-line); background: rgb(247 251 244 / 48%); flex-shrink: 0; }
+.solis-workspace-tabs a { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px; border-radius: 9px; color: #667d6d; font-size: 11.5px; white-space: nowrap; transition: background 160ms, color 160ms; }
+.solis-workspace-tabs a:hover { background: rgb(44 83 61 / 6%); color: #31573f; }
+.solis-workspace-tabs a.is-active { background: #dfece0; color: #294f39; font-weight: 650; }
+.solis-workspace-content {
+  --paper: #f6f8f1;
+  --surface: #fffef9;
+  --surface-low: #f0f4ea;
+  --surface-soft: #e7eee1;
+  --surface-high: #d9e3d3;
+  --ink: #263c30;
+  --ink-soft: #415747;
+  --muted: #5d7062;
+  --faint: #65776a;
+  --line: #dce4d5;
+  --line-strong: #cbd7c4;
+  --primary: #2f624a;
+  --primary-hover: #264e3b;
+  --primary-container: #e2edde;
+  --primary-soft: rgb(47 98 74 / 10%);
+  --on-primary: #fffef9;
+  --on-primary-container: #264e3b;
+  --accent: #8e372a;
+  --accent-container: #f4e5df;
+  --on-accent-container: #7b2f24;
+  --warning: #805522;
+  --warning-container: #f3ead8;
+  --danger: #8e372a;
+  --danger-container: #f6e5e0;
+  --success: #356547;
+  --success-container: #e5eee3;
+  --info: #3f6374;
+  --info-container: #e4edf0;
+  --node-start: #356547;
+  --node-deadline: #805522;
+  --node-submission: #8e372a;
+  --node-competition: #3f6374;
+  --shadow-color: 37 47 39;
+  --shadow-sm: 0 1px 2px rgb(var(--shadow-color) / .06), 0 3px 10px rgb(var(--shadow-color) / .04);
+  --shadow-md: 0 12px 30px rgb(var(--shadow-color) / .12), 0 2px 8px rgb(var(--shadow-color) / .05);
+  --shadow-lg: 0 24px 64px rgb(var(--shadow-color) / .18), 0 6px 18px rgb(var(--shadow-color) / .07);
+  --radius-xs: 7px;
+  --radius-sm: 10px;
+  --radius-md: 13px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --content-width: 1440px;
+  --font-mono: "SFMono-Regular", "Cascadia Code", Consolas, monospace;
+  --ease: cubic-bezier(.2, .8, .25, 1);
+  --duration: 160ms;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: var(--ink);
+  background: rgb(248 251 245 / 24%);
+}
+.solis-workspace-content:focus { outline: none; }
+:root[data-theme="dark"] .solis-workspace-content {
+  --paper: #111a15;
+  --surface: #19261f;
+  --surface-low: #1e2e24;
+  --surface-soft: #26392d;
+  --surface-high: #304639;
+  --ink: #edf5ef;
+  --ink-soft: #d0ded3;
+  --muted: #9db0a3;
+  --faint: #84998b;
+  --line: #2b3d31;
+  --line-strong: #405447;
+  --primary: #a8d6b8;
+  --primary-hover: #c1e4cc;
+  --primary-container: #203f2d;
+  --primary-soft: rgb(168 214 184 / 12%);
+  --on-primary: #10261a;
+  --on-primary-container: #d7ecdd;
+  --accent: #e8b482;
+  --accent-container: #4b3425;
+  --on-accent-container: #ffe0c4;
+  --warning: #e8bd80;
+  --warning-container: #483a25;
+  --danger: #f0aaa0;
+  --danger-container: #4a2925;
+  --success: #9ed5ae;
+  --success-container: #203e2b;
+  --info: #a5c9d4;
+  --info-container: #223b43;
+  --node-start: #9ed5ae;
+  --node-deadline: #e8bd80;
+  --node-submission: #f0aaa0;
+  --node-competition: #a5c9d4;
+  background: rgb(8 16 12 / 30%);
+}
+.solis-workspace-content .page { width: 100%; max-width: var(--content-width); margin: 0 auto; padding: 28px clamp(20px, 3vw, 38px) 64px; }
+.solis-workspace-content .page--narrow { max-width: 1120px; }
+.solis-workspace-content .competition-preview { top: 16px; }
+.solis-workspace-content .page-loading { min-height: 52vh; }
+.solis-service-banner { display: flex; align-items: center; gap: 9px; min-height: 38px; padding: 8px 24px; border-bottom: 1px solid rgb(138 91 36 / 18%); background: rgb(243 234 216 / 88%); color: #805522; font-size: 11.5px; flex-shrink: 0; }
+.solis-service-banner span { flex: 1; }
+.solis-service-banner button { padding: 2px 0; border: 0; background: transparent; color: inherit; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
+.solis-mobile-workspace-nav { display: none; }
+.solis-space-heading { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 22px; }
+.solis-optical-banner { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 30px; min-height: 220px; padding: 32px 36px; overflow: hidden; border: 1px solid rgb(34 74 52 / 22%); border-radius: 20px; background: linear-gradient(120deg, #173e2e, #2f5d44 62%, #628368); box-shadow: 0 17px 38px rgb(25 57 39 / 17%); color: #eff8ef; }
+.solis-optical-banner__copy { position: relative; z-index: 2; max-width: 520px; }
+.solis-optical-banner__copy > span { display: grid; place-items: center; width: 36px; height: 36px; margin-bottom: 15px; border: 1px solid rgb(235 250 236 / 18%); border-radius: 11px; background: rgb(255 255 255 / 8%); }
+.solis-optical-banner h2 { font-size: 25px; font-weight: 600; letter-spacing: -.03em; }
+.solis-optical-banner p { max-width: 460px; margin-top: 8px; color: #c1d7c5; font-size: 11px; line-height: 1.8; }
+.solis-optical-banner__copy button { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; padding: 0; border: 0; background: transparent; color: #f3fff4; font-size: 11px; font-weight: 600; }
+.solis-optical-banner__copy button:hover { text-decoration: underline; text-underline-offset: 4px; }
+.solis-optical-banner__orbit { position: absolute; top: -130px; right: -90px; width: 560px; height: 560px; opacity: .55; transform: rotate(-15deg); }
+.solis-optical-banner__orbit i { position: absolute; inset: 60px; border: 1px solid rgb(221 245 222 / 30%); border-radius: 50%; box-shadow: inset 0 0 35px rgb(224 245 226 / 5%); }
+.solis-optical-banner__orbit i:nth-child(2) { inset: 105px 35px; transform: rotate(48deg); }
+.solis-optical-banner__orbit i:nth-child(3) { inset: 20px 135px; transform: rotate(-42deg); }
+.solis-optical-banner__orbit i:nth-child(4) { inset: 150px 100px; border-color: rgb(231 246 232 / 18%); transform: rotate(20deg); }
+.solis-optical-banner__stats { position: relative; z-index: 2; display: flex; gap: 26px; padding: 20px 23px; border: 1px solid rgb(236 250 237 / 15%); border-radius: 15px; background: rgb(11 36 24 / 18%); backdrop-filter: blur(8px); }
+.solis-optical-banner__stats div { display: grid; gap: 2px; text-align: center; }
+.solis-optical-banner__stats strong { font-size: 26px; font-weight: 550; letter-spacing: -.04em; }
+.solis-optical-banner__stats span { color: #b9d0bd; font-size: 9px; }
+.solis-optical-banner.is-career { background: linear-gradient(120deg, #243f35, #42634e 62%, #7a8b68); }
+.solis-space-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 18px; margin-top: 20px; align-items: start; }
+.solis-space-card { border: 1px solid var(--s-line); border-radius: 17px; background: rgb(250 252 247 / 65%); box-shadow: 0 8px 24px rgb(35 66 49 / 5%); }
+.solis-space-card > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 17px 19px; border-bottom: 1px solid var(--s-line); }
+.solis-space-card > header > div { display: flex; align-items: center; gap: 8px; color: #42644d; }
+.solis-space-card h2 { color: var(--s-ink); font-size: 14px; }
+.solis-space-card > header > span { color: #7d8f82; font-size: 10px; }
+.solis-task-list { padding: 4px 18px 12px; }
+.solis-task-list article { display: flex; align-items: center; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--s-line); }
+.solis-task-list article:last-child { border-bottom: 0; }
+.solis-task-list label { display: flex; align-items: flex-start; gap: 10px; flex: 1; min-width: 0; cursor: pointer; }
+.solis-task-list input { position: absolute; opacity: 0; }
+.solis-task-list label > i { display: grid; place-items: center; width: 18px; height: 18px; flex: 0 0 18px; margin-top: 1px; border: 1px solid #9aafa0; border-radius: 6px; background: #f9fcf6; color: #fff; }
+.solis-task-list input:checked + i { border-color: #3e7453; background: #3e7453; }
+.solis-task-list input:focus-visible + i { outline: 2px solid #3d7962; outline-offset: 3px; }
+.solis-task-list label > span { display: grid; min-width: 0; }
+.solis-task-list strong { color: #3c5746; font-size: 12px; font-weight: 600; }
+.solis-task-list small { margin-top: 2px; color: #89978d; font-size: 9px; }
+.solis-task-list article.is-done strong { color: #91a096; text-decoration: line-through; }
+.solis-task-list article > a { display: grid; place-items: center; width: 29px; height: 29px; border-radius: 8px; color: #7a8f7f; }
+.solis-task-list article > a:hover { background: #e5efe3; color: #396247; }
+.solis-space-empty { display: grid; place-items: center; padding: 45px 22px; color: #78907e; text-align: center; }
+.solis-space-empty h3 { margin-top: 11px; color: #506b58; font-size: 14px; }
+.solis-space-empty p { max-width: 390px; margin-top: 6px; color: #7c8f81; font-size: 11px; line-height: 1.75; }
+.solis-space-empty button { margin-top: 13px; padding: 6px 10px; border: 0; background: transparent; color: #376a4b; font-size: 11px; font-weight: 600; }
+.solis-space-empty button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.solis-space-progress { padding-bottom: 14px; }
+.solis-progress-number { display: grid; place-items: center; padding: 23px 15px 14px; }
+.solis-progress-number strong { color: #31573f; font-size: 37px; font-weight: 550; letter-spacing: -.05em; }
+.solis-progress-number strong small { margin-left: 2px; font-size: 15px; }
+.solis-progress-number span { color: #819186; font-size: 10px; }
+.solis-linear-progress { height: 5px; margin: 0 22px 18px; overflow: hidden; border-radius: 5px; background: #dbe6d9; }
+.solis-linear-progress i { display: block; height: 100%; border-radius: inherit; background: #4d7e5d; transition: width 220ms ease; }
+.solis-space-progress dl { display: grid; gap: 8px; margin: 0 20px 17px; }
+.solis-space-progress dl div { display: flex; justify-content: space-between; gap: 10px; font-size: 11px; }
+.solis-space-progress dt { color: #7a8d7f; }
+.solis-space-progress dd { margin: 0; color: #3d5d48; font-weight: 650; font-variant-numeric: tabular-nums; }
+.solis-space-progress > a, .solis-space-progress > button { display: flex; align-items: center; gap: 7px; width: calc(100% - 36px); margin: 2px 18px; padding: 9px 2px; border: 0; border-top: 1px solid var(--s-line); background: transparent; color: #5f7866; font-size: 10px; text-align: left; }
+.solis-space-progress > a svg:last-child { margin-left: auto; }
+.solis-space-progress > a:hover, .solis-space-progress > button:hover { color: #2f5b3f; }
+
+.solis-account-action { display: flex; align-items: center; }
+.solis-account-action > span { display: inline-flex; align-items: center; gap: 7px; padding: 8px 11px; border: 1px solid var(--s-line); border-radius: 10px; background: rgb(255 255 255 / 42%); color: #4f6c57; font-size: 11px; }
+.solis-account-action i { width: 6px; height: 6px; border-radius: 50%; background: #4f8b61; }
+.solis-competition-hero { position: relative; min-height: 248px; overflow: hidden; border: 1px solid rgb(255 255 255 / 62%); border-radius: 20px; background: linear-gradient(90deg, rgb(13 39 28 / 97%) 0%, rgb(17 49 35 / 91%) 34%, rgb(14 39 28 / 42%) 60%, rgb(9 28 19 / 4%) 100%), url('/assets/competition-optical-hero-v1.png') 58% 54% / cover no-repeat; box-shadow: 0 16px 38px rgb(20 48 34 / 20%), inset 0 1px rgb(255 255 255 / 22%); }
+.solis-competition-hero__copy { max-width: 540px; padding: 35px 36px 32px; }
+.solis-competition-hero h1 { color: #f4fbf5; font-size: 31px; font-weight: 660; letter-spacing: -.04em; text-shadow: 0 1px 12px rgb(4 20 12 / 16%); }
+.solis-competition-hero p { margin-top: 7px; color: rgb(230 243 233 / 76%); font-size: 12px; }
+.solis-competition-hero__copy a { display: inline-flex; align-items: center; gap: 8px; min-height: 38px; margin-top: 22px; padding: 0 14px; border: 1px solid rgb(38 74 43 / 12%); border-radius: 10px; background: #c9ef72; box-shadow: 0 5px 13px rgb(52 83 38 / 14%); color: #193b28; font-size: 12px; font-weight: 700; text-decoration: none; transition: background 150ms, transform 150ms, box-shadow 150ms; }
+.solis-competition-hero__copy a:hover { background: #d5f58c; box-shadow: 0 7px 17px rgb(52 83 38 / 19%); transform: translateY(-1px); }
+.solis-competition-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 16px; overflow: hidden; border: 1px solid var(--s-line); border-radius: 16px; background: rgb(250 253 247 / 72%); box-shadow: 0 8px 24px rgb(35 66 49 / 5%); backdrop-filter: blur(10px); }
+.solis-competition-metrics > div { display: grid; gap: 3px; min-width: 0; padding: 16px 20px 15px; border-right: 1px solid var(--s-line); }
+.solis-competition-metrics > div:last-child { border-right: 0; }
+.solis-competition-metrics span { color: var(--s-muted); font-size: 10.5px; }
+.solis-competition-metrics strong { color: #234d38; font-size: 27px; font-weight: 600; letter-spacing: -.04em; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.solis-competition-metrics small { overflow: hidden; color: #849388; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+.solis-competition-dashboard { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1fr); gap: 16px; margin-top: 16px; align-items: start; }
+.solis-competition-card { min-width: 0; overflow: hidden; border: 1px solid var(--s-line); border-radius: 17px; background: rgb(251 253 248 / 74%); box-shadow: 0 9px 26px rgb(35 66 49 / 6%); backdrop-filter: blur(10px); }
+.solis-competition-card > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 18px 19px 14px; border-bottom: 1px solid var(--s-line); }
+.solis-competition-card h2 { color: var(--s-ink); font-size: 14px; font-weight: 650; }
+.solis-competition-card header p { margin-top: 4px; color: #7d8f82; font-size: 10px; line-height: 1.55; }
+.solis-competition-card header select { width: auto; min-width: 132px; min-height: 32px; padding: 0 8px; border: 1px solid var(--s-line); border-radius: 9px; background: rgb(255 255 255 / 58%); color: #56725f; font: inherit; font-size: 10px; }
+.solis-competition-deadline-list > a { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 19px; border-bottom: 1px solid var(--s-line); color: inherit; text-decoration: none; transition: background 150ms; }
+.solis-competition-deadline-list > a:last-child { border-bottom: 0; }
+.solis-competition-deadline-list > a:hover { background: rgb(231 241 228 / 56%); }
+.solis-competition-deadline-list > a > span { display: grid; flex: 1; min-width: 0; gap: 3px; }
+.solis-competition-deadline-list strong { overflow: hidden; color: #365640; font-size: 11.5px; font-weight: 620; text-overflow: ellipsis; white-space: nowrap; }
+.solis-competition-deadline-list small { overflow: hidden; color: #819186; font-size: 9.5px; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.solis-competition-deadline-list svg { flex: 0 0 auto; color: #8ba091; }
+.solis-deadline-skeleton { display: block; height: 55px; border-bottom: 1px solid var(--s-line); background: linear-gradient(100deg, transparent 20%, rgb(255 255 255 / 55%) 42%, transparent 64%); background-size: 200% 100%; animation: solis-shimmer 1.4s infinite; }
+.solis-competition-empty { margin: 0; padding: 27px 19px; color: #819186; font-size: 10.5px; text-align: center; }
+.solis-competition-workspace__links { display: grid; padding: 7px 10px; }
+.solis-competition-workspace__links > a, .solis-competition-workspace__links > button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 43px; padding: 8px 10px; border: 0; border-radius: 9px; background: transparent; color: #46634f; font-size: 11px; text-align: left; text-decoration: none; transition: background 150ms, color 150ms; }
+.solis-competition-workspace__links > a:hover, .solis-competition-workspace__links > button:hover { background: rgb(226 238 222 / 58%); color: #234f37; }
+.solis-competition-workspace__links > a > svg:first-child, .solis-competition-workspace__links > button > svg:first-child { color: #5c7c64; }
+.solis-competition-workspace__links > a > span, .solis-competition-workspace__links > button > span { flex: 1; }
+.solis-competition-workspace__links > a > svg:last-child, .solis-competition-workspace__links > button > svg:last-child { color: #95a597; }
+.solis-competition-workspace > footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 19px; padding: 13px 0 15px; border-top: 1px solid var(--s-line); }
+.solis-competition-workspace > footer > span { display: inline-flex; align-items: center; gap: 6px; color: #7a8d7f; font-size: 9.5px; }
+.solis-competition-workspace > footer i { width: 5px; height: 5px; border-radius: 50%; background: #5a8b65; }
+.solis-competition-workspace > footer button { display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: transparent; color: #416d50; font-size: 9.5px; font-weight: 600; }
+.solis-competition-workspace > footer button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.solis-competition-directory { margin-top: 18px; scroll-margin-top: 18px; }
+.solis-competition-directory__heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; margin-bottom: 2px; }
+.solis-competition-directory__heading h2 { font-size: 17px; font-weight: 650; letter-spacing: -.025em; }
+.solis-competition-directory__heading p { margin-top: 4px; color: #7d8f82; font-size: 10px; }
+.solis-competition-directory__heading > span { color: #7d8f82; font-size: 10px; }
+.solis-embedded-workspace { margin-top: 18px; overflow: hidden; border: 1px solid var(--s-line); border-radius: 17px; background: #f7faf4; box-shadow: 0 12px 28px rgb(35 66 49 / 8%); }
+.solis-embedded-workspace header { display: flex; align-items: center; justify-content: space-between; padding: 11px 15px; border-bottom: 1px solid var(--s-line); }
+.solis-embedded-workspace header div { display: flex; align-items: baseline; gap: 10px; }
+.solis-embedded-workspace header strong { font-size: 12px; }
+.solis-embedded-workspace header span { color: #819186; font-size: 10px; }
+.solis-embedded-workspace iframe { display: block; width: 100%; height: min(68vh, 650px); border: 0; background: #f4f6f9; }
+.solis-competition-tabs { display: flex; gap: 22px; margin-top: 24px; border-bottom: 1px solid var(--s-line); }
+.solis-competition-tabs button { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 0 2px 11px; border: 0; background: transparent; color: #748779; font-size: 12px; }
+.solis-competition-tabs button.is-active { color: #31573f; font-weight: 650; }
+.solis-competition-tabs button.is-active::after { content: ""; position: absolute; right: 0; bottom: -1px; left: 0; height: 2px; border-radius: 2px; background: #3f7352; }
+.solis-competition-tabs button span { display: grid; place-items: center; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 8px; background: #e0ebe0; font-size: 9px; }
+.solis-directory-toolbar { display: flex; align-items: center; gap: 9px; margin: 17px 0; }
+.solis-search { position: relative; display: flex; align-items: center; flex: 1; max-width: 430px; }
+.solis-search svg { position: absolute; left: 11px; color: #85968a; pointer-events: none; }
+.solis-search input { padding-left: 35px; }
+.solis-directory-toolbar select { width: auto; min-width: 130px; }
+.solis-directory-toolbar > button { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 11px; border: 1px solid var(--s-line); border-radius: 10px; background: rgb(255 255 255 / 43%); color: #667e6d; font-size: 11px; }
+.solis-directory-toolbar > button.is-active { border-color: rgb(52 103 71 / 28%); background: #e2eee1; color: #356143; }
+.solis-event-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
+.solis-event-card { display: flex; flex-direction: column; min-width: 0; padding: 16px; border: 1px solid var(--s-line); border-radius: 15px; background: rgb(251 253 248 / 68%); box-shadow: 0 7px 20px rgb(35 66 49 / 4%); transition: transform 160ms, box-shadow 160ms, border-color 160ms; }
+.solis-event-card:hover { transform: translateY(-2px); border-color: rgb(48 91 65 / 23%); box-shadow: 0 12px 25px rgb(35 66 49 / 8%); }
+.solis-event-card__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.solis-event-card__top > span { padding: 3px 7px; border-radius: 6px; background: #e6efe3; color: #54715c; font-size: 9px; }
+.solis-event-card__top button { display: grid; place-items: center; width: 27px; height: 27px; padding: 0; border: 0; border-radius: 7px; background: transparent; color: #809287; }
+.solis-event-card__top button:hover { background: #e7efe4; color: #3b6849; }
+.solis-event-card h3 { margin-top: 11px; font-size: 14px; line-height: 1.5; }
+.solis-event-card > p { display: -webkit-box; min-height: 34px; margin-top: 5px; overflow: hidden; color: #7c8d81; font-size: 10px; line-height: 1.7; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.solis-event-card dl { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin: 14px 0 11px; padding: 11px 0; border-top: 1px solid var(--s-line); border-bottom: 1px solid var(--s-line); }
+.solis-event-card dt { color: #8b998f; font-size: 9px; }
+.solis-event-card dd { margin: 2px 0 0; color: #4a6653; font-size: 11px; font-weight: 600; }
+.solis-deadline-list { display: grid; margin: -2px 0 9px; }
+.solis-deadline-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid #e5ece1; }
+.solis-deadline-row > span { display: grid; min-width: 0; gap: 2px; }
+.solis-deadline-row strong { overflow: hidden; color: #46634f; font-size: 10px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+.solis-deadline-row small { color: #7b8d80; font-size: 8px; }
+.solis-deadline-row time { color: #365a43; font-size: 10px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.solis-deadline-row a { display: inline-flex; align-items: center; gap: 3px; color: #5d7b66; font-size: 9px; white-space: nowrap; }
+.solis-deadline-row a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.solis-deadline-row.is-stale time, .solis-deadline-row.is-stale a { color: #8a6f45; }
+.solis-deadline-evidence { margin: 0 0 9px; color: #718577; font-size: 9px; }
+.solis-deadline-evidence summary { width: fit-content; cursor: pointer; color: #5d7b66; }
+.solis-deadline-evidence summary:hover { text-decoration: underline; text-underline-offset: 3px; }
+.solis-deadline-evidence p { margin-top: 7px; padding: 8px 9px; border-radius: 8px; background: #edf3e8; color: #627566; line-height: 1.65; overflow-wrap: anywhere; }
+.solis-deadline-evidence p strong { display: block; margin-bottom: 2px; color: #46634f; }
+.solis-event-card__source { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; color: #7e9083; font-size: 9px; }
+.solis-event-card__source a { display: grid; place-items: center; margin-left: auto; color: #5d7b66; }
+.solis-official-verify { display: inline-flex; align-items: center; gap: 4px; min-height: 25px; padding: 3px 7px; border: 1px solid #dbe6d7; border-radius: 7px; background: #f4f8f0; color: #56765f; font-size: 9px; }
+.solis-official-verify:hover:not(:disabled) { border-color: #b9ceb5; background: #e8f1e3; }
+.solis-official-verify:disabled { cursor: wait; opacity: .62; }
+.date-dot { width: 5px; height: 5px; border-radius: 50%; background: #b49b64; }
+.solis-event-card footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 13px; }
+.solis-directory-note { margin-top: 17px; color: #8a998f; font-size: 9px; line-height: 1.7; }
+.solis-directory-loading { display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px; }
+.solis-directory-loading span { height: 210px; border-radius: 15px; background: linear-gradient(100deg, #e5ede2 20%, #f2f7ef 40%, #e5ede2 60%); background-size: 200% 100%; animation: solis-shimmer 1.4s infinite; }
+@keyframes solis-shimmer { to { background-position-x: -200%; } }
+.solis-plan-list { display: grid; gap: 9px; margin-top: 18px; }
+.solis-plan-list article { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1px solid var(--s-line); border-radius: 13px; background: rgb(251 253 248 / 66%); }
+.solis-plan-list article > span { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: #e3eee1; color: #4c7356; }
+.solis-plan-list article > div { flex: 1; min-width: 0; }
+.solis-plan-list h3 { font-size: 12px; }
+.solis-plan-list p { margin-top: 3px; color: #809086; font-size: 10px; }
+.solis-plan-list a { display: inline-flex; align-items: center; gap: 4px; color: #5b7964; font-size: 10px; }
+.solis-plan-list article > button { padding: 5px 8px; border: 0; background: transparent; color: #8b756c; font-size: 10px; }
+.solis-native-fieldwork { margin-top: 18px; padding: 21px; border: 1px solid var(--s-line); border-radius: 17px; background: rgb(251 253 248 / 65%); }
+.solis-native-fieldwork > header, .solis-embedded-workspace > header { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: -4px -4px 18px; padding-bottom: 14px; border-bottom: 1px solid var(--s-line); }
+.solis-native-fieldwork > header strong { display: block; color: var(--s-ink); font-size: 14px; }
+.solis-native-fieldwork > header span { display: block; margin-top: 3px; color: #7d8f82; font-size: 10px; }
+.solis-discovery-panel { margin-top: 18px; padding: 21px; border: 1px solid var(--s-line); border-radius: 17px; background: rgb(251 253 248 / 65%); }
+.solis-discovery-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; }
+.solis-discovery-head > div, .solis-discovery-section-head > div { display: flex; align-items: flex-start; gap: 10px; }
+.solis-discovery-head > div > svg { flex-shrink: 0; color: #476b51; }
+.solis-discovery-panel h2, .solis-discovery-panel h3 { color: var(--s-ink); }
+.solis-discovery-panel h2 { font-size: 15px; }
+.solis-discovery-panel h3 { font-size: 13px; }
+.solis-discovery-panel p { color: #7d8f82; font-size: 10px; line-height: 1.65; }
+.solis-discovery-head p, .solis-discovery-section-head p { margin-top: 4px; }
+.solis-discovery-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 19px; }
+.solis-discovery-stats span { padding: 11px 13px; border: 1px solid #dfe8db; border-radius: 11px; background: #f1f6ed; color: #7a8c7e; font-size: 10px; }
+.solis-discovery-stats strong { display: block; margin-bottom: 2px; color: #345a43; font-size: 19px; font-weight: 650; }
+.solis-discovery-sources, .solis-discovery-results { margin-top: 24px; }
+.solis-discovery-section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.solis-discovery-form { display: grid; grid-template-columns: 1.3fr .8fr 1.6fr; gap: 0 12px; margin-top: 13px; padding: 14px; border: 1px solid #dfe8db; border-radius: 12px; background: #f6f9f3; }
+.solis-discovery-form .solis-dialog__actions { grid-column: 1 / -1; justify-content: flex-end; margin-top: 8px; }
+.solis-field select { height: 36px; padding: 0 9px; border: 1px solid #d9e3d6; border-radius: 9px; background: #fcfdf9; color: #3f5e4b; font: inherit; font-size: 11px; }
+.solis-channel-list { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 13px; }
+.solis-channel-list > div { display: flex; align-items: center; gap: 9px; min-width: 0; padding: 12px; border: 1px solid var(--s-line); border-radius: 12px; background: #f1f6ed; }
+.solis-channel-dot { width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; background: #b4a473; }
+.solis-channel-dot.is-ok { background: #5b8a65; }
+.solis-channel-dot.is-error, .solis-channel-dot.is-unauthorized { background: #b86b54; }
+.solis-channel-dot.is-rate_limited, .solis-channel-dot.is-running { background: #b4944e; }
+.solis-channel-list > div > div { flex: 1; min-width: 0; }
+.solis-channel-list strong { display: block; overflow: hidden; color: #385542; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.solis-channel-list p { overflow: hidden; margin-top: 2px; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+.solis-channel-list > div > small { color: #8e8568; font-size: 9px; white-space: nowrap; }
+.solis-channel-list .solis-text-button { display: inline-flex; align-items: center; gap: 3px; flex-shrink: 0; }
+.solis-discovery-sources > .solis-button { margin-top: 11px; }
+.solis-discovery-items { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; margin-top: 13px; }
+.solis-discovery-items article { display: flex; flex-direction: column; min-width: 0; padding: 15px; border: 1px solid #dfe8db; border-radius: 13px; background: #fbfdf8; }
+.solis-discovery-items article.is-expired { background: #f5f5ef; opacity: .78; }
+.solis-discovery-item__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.solis-discovery-item__head > span { padding: 3px 7px; border-radius: 6px; background: #e5efe0; color: #52745b; font-size: 9px; }
+.solis-discovery-item__head small { display: inline-flex; align-items: center; gap: 4px; color: #5e7d62; font-size: 9px; }
+.is-expired .solis-discovery-item__head small { color: #92745b; }
+.solis-discovery-items h3 { margin-top: 10px; font-size: 13px; line-height: 1.55; }
+.solis-discovery-item__scope { margin-top: 5px; color: #859489 !important; font-size: 9px !important; }
+.solis-discovery-items dl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.solis-discovery-items dl > div { padding: 8px 9px; border-radius: 8px; background: #edf3e8; }
+.solis-discovery-items dt { color: #829085; font-size: 8px; }
+.solis-discovery-items dd { margin-top: 2px; color: #3f5e49; font-size: 10px; }
+.solis-discovery-items blockquote { margin-top: 10px; padding-left: 9px; border-left: 2px solid #afc5a9; color: #627566; font-size: 9px; line-height: 1.65; }
+.solis-discovery-items footer { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 12px; }
+.solis-discovery-items footer a { display: inline-flex; align-items: center; gap: 3px; padding: 4px 7px; border: 1px solid #dce6d7; border-radius: 7px; color: #56765f; font-size: 9px; }
+.solis-discovery-items footer a:hover { background: #edf4e8; }
+.spin { animation: solis-spin 1s linear infinite; }
+@keyframes solis-spin { to { transform: rotate(360deg); } }
+.solis-auth-switch { display: flex; gap: 4px; margin-bottom: 13px; padding: 3px; border-radius: 10px; background: #e7efe3; }
+.solis-auth-switch button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex: 1; height: 31px; border: 0; border-radius: 7px; background: transparent; color: #778a7c; font-size: 11px; }
+.solis-auth-switch button.is-active { background: #fbfdf8; box-shadow: 0 2px 6px rgb(40 70 52 / 7%); color: #3a5e46; font-weight: 650; }
+
+.solis-boot { display: grid; place-items: center; align-content: center; gap: 10px; flex: 1; color: #597060; text-align: center; }
+.solis-boot__mark { width: 42px; height: 42px; margin-bottom: 4px; }
+.solis-boot__mark i { border-color: #4f7c5e; }
+.solis-boot strong { font-size: 17px; }
+.solis-boot p { max-width: 420px; color: #718577; font-size: 12px; }
+.solis-boot button { margin-top: 6px; padding: 8px 13px; border: 1px solid #3c6c4d; border-radius: 9px; background: #3c6c4d; color: #fff; font-size: 11px; }
+.solis-boot small { color: #8a998f; font-size: 10px; }
+.solis-drawer-scrim { display: none; }
+
+@media (max-width: 1200px) {
+  .solis-artifact-panel { flex-basis: 320px; width: 320px; }
+  .solis-settings-grid, .solis-space-grid { grid-template-columns: minmax(0, 1fr) 270px; }
+  .solis-event-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .solis-optical-banner { padding: 28px; }
+  .solis-optical-banner__stats { gap: 18px; padding: 17px; }
+  .solis-service-status { display: none; }
+}
+@media (max-width: 940px) {
+  .solis-app { padding: 10px; gap: 6px; }
+  .solis-sidebar { border-radius: 19px; }
+  .solis-main-shell { border-radius: 19px; }
+  .solis-artifact-panel { position: absolute; z-index: 30; top: 70px; right: 0; bottom: 0; width: min(400px, 82vw); padding: 10px 10px 14px 0; background: transparent; }
+  .solis-artifact-panel__dock { box-shadow: -15px 0 35px rgb(0 0 0 / 24%); }
+  .solis-settings-grid, .solis-space-grid { grid-template-columns: 1fr; }
+  .solis-competition-dashboard { grid-template-columns: 1fr; }
+  .solis-settings-aside { grid-template-columns: 1fr 1fr; align-items: start; }
+  .solis-optical-banner { align-items: flex-start; flex-direction: column; gap: 20px; }
+  .solis-optical-banner__stats { align-self: stretch; justify-content: space-around; }
+  .solis-header-secondary { display: none; }
+  .solis-header-agent span { display: none; }
+  .solis-header-agent { width: 34px; padding: 0; }
+}
+@media (max-width: 680px) {
+  .solis-app { padding: 0; }
+  .solis-sidebar { position: fixed; z-index: 120; top: 0; bottom: 0; left: 0; width: min(300px, 86vw) !important; flex-basis: auto !important; border-radius: 0 22px 22px 0; visibility: hidden; transform: translateX(-102%); transition: transform 220ms ease, visibility 0s linear 220ms; }
+  .solis-sidebar.is-mobile-open { visibility: visible; transform: translateX(0); transition-delay: 0s; }
+  .solis-sidebar.is-collapsed .solis-brand__name, .solis-sidebar.is-collapsed .solis-new-chat span, .solis-sidebar.is-collapsed .solis-new-project span, .solis-sidebar.is-collapsed .solis-nav-group, .solis-sidebar.is-collapsed .solis-account > span:nth-child(2), .solis-sidebar.is-collapsed .solis-account > svg { display: initial; }
+  .solis-sidebar.is-collapsed .solis-brand { display: flex; }
+  .solis-sidebar.is-collapsed .solis-sidebar__brand { justify-content: flex-start; padding: 0 13px 0 17px; }
+  .solis-sidebar.is-collapsed .sidebar-collapse { display: none; }
+  .solis-sidebar.is-collapsed .solis-new-chat, .solis-sidebar.is-collapsed .solis-new-project { justify-content: flex-start; padding: 0 12px; }
+  .solis-sidebar.is-collapsed .solis-account { justify-content: flex-start; padding: 10px; }
+  .solis-sidebar__resizer, .sidebar-collapse { display: none; }
+  .mobile-sidebar-close { display: inline-flex; }
+  .solis-drawer-scrim { position: fixed; z-index: 110; inset: 0; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: rgb(13 34 24 / 35%); backdrop-filter: blur(3px); }
+  .solis-main-shell { border: 0; border-radius: 0; }
+  .solis-topbar { height: 58px; padding: 0 11px; gap: 6px; }
+  .solis-mobile-menu { display: inline-flex; }
+  .solis-primary-nav { gap: 1px; }
+  .solis-primary-nav a { gap: 5px; height: 32px; padding: 0 8px; font-size: 11px; }
+  .solis-primary-nav a svg { width: 13px; }
+  .solis-topbar__actions { gap: 1px; }
+  .solis-topbar__page-actions { gap: 1px; }
+  .solis-artifact-toggle { justify-content: center; width: 32px; min-height: 32px; padding: 0; }
+  .solis-artifact-toggle span { display: none; }
+  .solis-topbar__actions .solis-icon-button { width: 30px; height: 30px; }
+  .solis-topbar__page-actions > .solis-icon-button:not(:first-child):not(:last-child) { display: none; }
+  .solis-header-secondary, .solis-mobile-settings { display: none !important; }
+  .solis-header-agent { width: 32px; min-height: 32px; padding: 0; }
+  .solis-artifact-panel { top: 58px; width: min(400px, 92vw); }
+  .solis-workspace-tabs { height: 44px; padding: 0 12px; overflow-x: auto; scrollbar-width: none; }
+  .solis-workspace-tabs::-webkit-scrollbar { display: none; }
+  .solis-workspace-tabs a { flex: 0 0 auto; height: 30px; padding: 0 10px; font-size: 10.5px; }
+  .solis-workspace-content .page { padding: 20px 14px 96px; }
+  .solis-service-banner { align-items: flex-start; padding: 8px 14px; font-size: 10.5px; }
+  .solis-workspace-content .notification-panel { position: fixed; top: 58px; right: 10px; left: 10px; width: auto; max-height: calc(100dvh - 140px); }
+  .solis-mobile-workspace-nav { position: fixed; z-index: 45; right: 0; bottom: 0; left: 0; display: grid; grid-template-columns: repeat(5, 1fr); min-height: 66px; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); border-top: 1px solid var(--s-line); background: rgb(249 252 246 / 94%); box-shadow: 0 -8px 24px rgb(34 65 47 / 7%); backdrop-filter: blur(16px); }
+  .solis-mobile-workspace-nav a { display: grid; place-items: center; align-content: center; gap: 3px; min-height: 48px; border-radius: 10px; color: #607565; font-size: 9.5px; }
+  .solis-mobile-workspace-nav a.is-active { background: #dfece0; color: #294f39; font-weight: 650; }
+  .solis-messages { padding: 20px 14px 8px; }
+  .solis-message-list { gap: 21px; }
+  .solis-message.is-user { padding-left: 9%; }
+  .solis-message-body { font-size: 13px; }
+  .solis-user-bubble { padding: 9px 13px; }
+  .solis-project-welcome { padding: 18px 4px 12px; }
+  .solis-project-welcome h2 { font-size: 21px; }
+  .solis-project-welcome p { font-size: 12px; }
+  .solis-project-welcome > div { margin-top: 18px; }
+  .solis-composer-zone { padding: 9px 11px max(12px, env(safe-area-inset-bottom)); }
+  .solis-composer { width: 100%; padding: 10px 9px 8px 12px; border-radius: 19px; }
+  .solis-composer-meta { width: 100%; font-size: 9px; }
+  .solis-composer-meta span:last-child { display: none; }
+  .solis-scroll-page { padding: 21px 14px 38px; }
+  .solis-page-heading h1, .solis-space-heading h1 { font-size: 23px; }
+  .solis-space-heading { align-items: flex-start; flex-direction: column; gap: 13px; }
+  .solis-space-tabs { height: 45px; padding: 0 13px; }
+  .solis-profile-avatar { width: 45px; height: 45px; border-radius: 14px; }
+  .solis-settings-section { padding: 17px; border-radius: 15px; }
+  .solis-profile-form, .solis-model-form, .solis-model-choice, .solis-settings-aside { grid-template-columns: 1fr; }
+  .solis-profile-form .is-wide, .solis-model-form .is-wide, .solis-model-form .solis-inline-note { grid-column: auto; }
+  .solis-form-footer { align-items: flex-start; flex-direction: column; }
+  .solis-form-footer .solis-button { width: 100%; }
+  .solis-optical-banner { min-height: 0; padding: 24px 21px; border-radius: 17px; }
+  .solis-optical-banner h2 { font-size: 21px; }
+  .solis-optical-banner__stats { gap: 10px; padding: 14px 10px; }
+  .solis-optical-banner__stats strong { font-size: 22px; }
+  .solis-optical-banner__orbit { right: -270px; }
+  .solis-space-card > header { padding: 14px; }
+  .solis-task-list { padding: 3px 14px 10px; }
+  .solis-competition-hero { min-height: 210px; border-radius: 17px; background-position: 62% center; }
+  .solis-competition-hero__copy { max-width: 78%; padding: 29px 22px 24px; }
+  .solis-competition-hero h1 { font-size: 27px; }
+  .solis-competition-hero p { font-size: 11px; line-height: 1.65; }
+  .solis-competition-hero__copy a { min-height: 35px; margin-top: 18px; padding: 0 11px; font-size: 11px; }
+  .solis-competition-metrics { grid-template-columns: 1fr 1fr; }
+  .solis-competition-metrics > div { padding: 13px 14px 12px; }
+  .solis-competition-metrics > div:nth-child(2) { border-right: 0; }
+  .solis-competition-metrics > div:nth-child(-n+2) { border-bottom: 1px solid var(--s-line); }
+  .solis-competition-metrics strong { font-size: 23px; }
+  .solis-competition-card > header { align-items: stretch; flex-direction: column; gap: 10px; padding: 16px 15px 13px; }
+  .solis-competition-card header select { width: 100%; }
+  .solis-competition-deadline-list > a { padding: 10px 15px; }
+  .solis-competition-workspace > footer { margin: 0 15px; }
+  .solis-directory-toolbar { align-items: stretch; flex-wrap: wrap; }
+  .solis-search { max-width: none; flex-basis: 100%; }
+  .solis-directory-toolbar select { flex: 1; }
+  .solis-event-grid, .solis-directory-loading, .solis-channel-list, .solis-discovery-items { grid-template-columns: 1fr; }
+  .solis-discovery-head, .solis-discovery-section-head { align-items: stretch; flex-direction: column; }
+  .solis-discovery-stats { grid-template-columns: 1fr 1fr; }
+  .solis-discovery-form { grid-template-columns: 1fr; }
+  .solis-discovery-form .solis-dialog__actions { grid-column: auto; }
+  .solis-discovery-panel { padding: 16px; }
+  .solis-native-fieldwork { padding: 15px; }
+  .solis-native-fieldwork > header { align-items: flex-start; }
+  .solis-native-fieldwork > header span { line-height: 1.55; }
+  .solis-event-card { padding: 15px; }
+  .solis-competition-tabs { gap: 17px; }
+  .solis-competition-tabs button { font-size: 11px; }
+  .solis-plan-list article { align-items: flex-start; flex-wrap: wrap; }
+  .solis-plan-list article > div { flex-basis: calc(100% - 50px); }
+  .solis-embedded-workspace header span { display: none; }
+  .solis-embedded-workspace iframe { height: 62vh; }
+  .solis-modal-backdrop { align-items: end; padding: 10px; }
+  .solis-dialog { width: 100%; max-height: 88vh; padding: 19px; border-radius: 19px; }
+  .solis-field-row { grid-template-columns: 1fr; gap: 0; }
+  .solis-app:has(.solis-mobile-workspace-nav) .solis-toast { bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .solis-app:has(.solis-mobile-workspace-nav) .solis-reminders { bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .solis-toast { right: 14px; bottom: 16px; left: 14px; }
+}
+@media (max-width: 390px) {
+  .solis-primary-nav a { padding: 0 7px; }
+  .solis-primary-nav a svg { display: none; }
+  .solis-topbar__actions .solis-button { padding: 0 9px; font-size: 10px; }
+  .solis-topbar__actions .solis-button svg { display: none; }
+  .solis-message__avatar { width: 25px; height: 25px; flex-basis: 25px; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .solis-sidebar { background: #15382b; backdrop-filter: none; }
+  .solis-sidebar::before { display: none; }
+  .solis-main-shell { background: #f0f5ed; backdrop-filter: none; }
+  .solis-artifact-panel { background: transparent; backdrop-filter: none; }
+  .solis-artifact-panel__dock { background: #1c231f; backdrop-filter: none; }
+  .solis-modal-backdrop { backdrop-filter: none; }
+  .solis-optical-background { filter: none; opacity: .45; }
+  .solis-reminders { right: 12px; bottom: 12px; width: calc(100vw - 24px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .solis-app *, .solis-app *::before, .solis-app *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
