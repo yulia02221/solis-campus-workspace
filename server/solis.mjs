@@ -2,14 +2,18 @@ import { randomBytes, createHash, scryptSync, timingSafeEqual } from 'node:crypt
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { createUnifiedDiff, safeFilename } from './solis-documents.mjs'
+import { fillJobDescription, importCareerJobs, readPreparation, readResumeUpload, resumeInfo, savePreparation } from './solis-career.mjs'
 import { SolisStore, nowIso, nowSeconds } from './solis-store.mjs'
 import { SolisRuntime, normalizeEndpoint } from './solis-runtime.mjs'
 import { SolisFieldwork } from './solis-fieldwork.mjs'
 import { SolisDiscoveryService } from './solis-discovery-service.mjs'
 import { extractAttachment } from './solis-attachments.mjs'
 import { competitionEventView, SolisOfficialService } from './solis-official.mjs'
+import careerGuides from '../data/career-guides.json' with { type: 'json' }
 
 const ID_PATTERN = /^[A-Za-z0-9_-]{1,80}$/
+const CAREER_STAGES = ['待投递', '已投递', '面试中', '已录用', '已结束']
+const INTERVIEW_ROUNDS = ['笔试', '初面', '复面', '终面', 'HR 面试']
 const TEXT_EXTENSIONS = new Set(['.txt', '.md', '.csv', '.json', '.ics'])
 const ATTACHMENT_EXTENSIONS = new Set([...TEXT_EXTENSIONS, '.docx', '.pdf'])
 
@@ -94,6 +98,13 @@ function taskView(row) {
   return { ...row, done: Boolean(row.done), dismissed: Boolean(row.dismissed) }
 }
 
+function careerRecords(store, owner) {
+  return {
+    applications: store.all('SELECT id, company, position, stage, follow_up, url FROM career_application WHERE owner=? ORDER BY updated DESC, rowid DESC', owner),
+    interviews: store.all('SELECT id, application_id, round, starts_at, location, notes FROM career_interview WHERE owner=? ORDER BY starts_at, id', owner),
+  }
+}
+
 function versionView(row, includeBody = false) {
   return { id: row.id, artifact: row.artifact, name: row.name, content: row.content, mime: row.mime, previous: row.previous, baseline: Boolean(row.baseline), created: row.created, ...(includeBody ? { body: Buffer.from(row.body).toString('base64') } : {}) }
 }
@@ -170,6 +181,111 @@ export function createSolisMiddleware(options = {}) {
         const memories = store.all('SELECT * FROM memory WHERE owner=? ORDER BY created DESC', owner)
         const tasks = store.all('SELECT * FROM task WHERE owner=? ORDER BY created DESC LIMIT 100', owner).map(taskView)
         return sendJson(res, 200, { profile, model, memoryEnabled: Boolean(store.get('SELECT memory_enabled FROM owner WHERE owner=?', owner)?.memory_enabled), chats, projects, memories, tasks })
+      }
+
+      if (path === '/api/career/applications' && req.method === 'GET') {
+        return sendJson(res, 200, { stages: CAREER_STAGES, rounds: INTERVIEW_ROUNDS, ...careerRecords(store, owner) })
+      }
+      if (path === '/api/career/applications/import' && req.method === 'POST') {
+        const body = await readJson(req)
+        const summary = importCareerJobs(store, owner, body, CAREER_STAGES[0])
+        return sendJson(res, 200, body.preview ? { summary } : { summary, ...careerRecords(store, owner) })
+      }
+      const jobPrepPath = /^\/api\/career\/applications\/([A-Za-z0-9_-]{1,80})\/preparation$/.exec(path)
+      if (jobPrepPath && (req.method === 'GET' || req.method === 'POST')) {
+        const body = req.method === 'POST' ? await readJson(req) : null
+        const id = jobPrepPath[1]
+        if (!store.get('SELECT 1 FROM career_application WHERE owner=? AND id=?', owner, id)) return sendError(res, 404, '找不到这个岗位。')
+        if (req.method === 'POST') {
+          const file = await readResumeUpload(body.attachment)
+          if (file && !store.get('SELECT 1 FROM career_application WHERE owner=? AND id=?', owner, id)) return sendError(res, 404, '找不到这个岗位。')
+          const preparation = savePreparation(store, owner, id, body, file)
+          return sendJson(res, 200, { preparation, resumeFile: resumeInfo(store, owner, id) })
+        }
+        const materials = store.all("SELECT guide, content FROM career_guide_note WHERE owner=? AND field='material' ORDER BY guide", owner)
+        return sendJson(res, 200, { preparation: readPreparation(store, owner, id), resumeFile: resumeInfo(store, owner, id), materials })
+      }
+      const jobResumePath = /^\/api\/career\/applications\/([A-Za-z0-9_-]{1,80})\/resume$/.exec(path)
+      if (jobResumePath && req.method === 'GET') {
+        const file = store.get('SELECT name, mime, body FROM career_resume_file WHERE owner=? AND application_id=?', owner, jobResumePath[1])
+        if (!file) return sendError(res, 404, '找不到这份简历。')
+        res.writeHead(200, { 'Content-Type': file.mime, 'Content-Disposition': `attachment; filename*=UTF-8''${encodeURIComponent(file.name)}`, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' })
+        return res.end(Buffer.from(file.body))
+      }
+      if (path === '/api/career/applications' && req.method === 'POST') {
+        const body = await readJson(req)
+        const { id, stage, follow_up = '', description = '' } = body
+        const company = typeof body.company === 'string' ? body.company.trim() : ''
+        const position = typeof body.position === 'string' ? body.position.trim() : ''
+        const link = typeof body.url === 'string' ? body.url.trim() : ''
+        if (typeof id !== 'string' || !ID_PATTERN.test(id) || !CAREER_STAGES.includes(stage)) return sendError(res, 400, '岗位记录或投递阶段无效。')
+        if (!company || !position || company.length > 100 || position.length > 100) return sendError(res, 400, '请填写公司和岗位名称，各限 100 字。')
+        if (typeof description !== 'string' || description.length > 24000) return sendError(res, 400, '岗位说明限 24000 字。')
+        const validDate = typeof follow_up === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(follow_up) && new Date(follow_up).toJSON()?.slice(0, 10) === follow_up
+        if (follow_up !== '' && !validDate) return sendError(res, 400, '请填写有效的跟进日期。')
+        if (link && (link.length > 2048 || !/^https?:\/\//i.test(link) || !URL.canParse(link))) {
+          return sendError(res, 400, '岗位链接须以 http:// 或 https:// 开头。')
+        }
+        store.transaction(() => {
+          store.run(`INSERT INTO career_application (owner, id, company, position, stage, follow_up, url, updated)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(owner, id) DO UPDATE SET company=excluded.company, position=excluded.position,
+              stage=excluded.stage, follow_up=excluded.follow_up, url=excluded.url, updated=excluded.updated`,
+            owner, id, company, position, stage, follow_up, link, Date.now())
+          fillJobDescription(store, owner, id, description.trim())
+        })
+        return sendJson(res, 200, careerRecords(store, owner))
+      }
+      if (path === '/api/career/applications/remove' && req.method === 'POST') {
+        const { id } = await readJson(req)
+        if (typeof id !== 'string' || !ID_PATTERN.test(id)) return sendError(res, 400, '岗位记录无效。')
+        store.run('DELETE FROM career_application WHERE owner=? AND id=?', owner, id)
+        return sendJson(res, 200, careerRecords(store, owner))
+      }
+      if (path === '/api/career/interviews' && req.method === 'POST') {
+        const { id, application_id, round, starts_at, location = '', notes = '' } = await readJson(req)
+        if (typeof id !== 'string' || !ID_PATTERN.test(id) || typeof application_id !== 'string' || !ID_PATTERN.test(application_id) || !INTERVIEW_ROUNDS.includes(round)) {
+          return sendError(res, 400, '请选择岗位与面试轮次。')
+        }
+        if (typeof starts_at !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(starts_at) || new Date(starts_at).toJSON() !== starts_at) {
+          return sendError(res, 400, '请填写有效的面试时间。')
+        }
+        if (typeof location !== 'string' || location.length > 500 || typeof notes !== 'string' || notes.length > 4000) {
+          return sendError(res, 400, '地点或会议链接限 500 字，面试笔记限 4000 字。')
+        }
+        if (!store.get('SELECT 1 FROM career_application WHERE owner=? AND id=?', owner, application_id)) return sendError(res, 404, '找不到这个岗位。')
+        store.run(`INSERT INTO career_interview (owner, id, application_id, round, starts_at, location, notes) VALUES (?, ?, ?, ?, ?, ?, ?)
+          ON CONFLICT(owner, id) DO UPDATE SET application_id=excluded.application_id, round=excluded.round,
+            starts_at=excluded.starts_at, location=excluded.location, notes=excluded.notes`, owner, id, application_id, round, starts_at, location.trim(), notes.trim())
+        return sendJson(res, 200, careerRecords(store, owner))
+      }
+      if (path === '/api/career/interviews/remove' && req.method === 'POST') {
+        const { id } = await readJson(req)
+        if (typeof id !== 'string' || !ID_PATTERN.test(id)) return sendError(res, 400, '面试记录无效。')
+        store.run('DELETE FROM career_interview WHERE owner=? AND id=?', owner, id)
+        return sendJson(res, 200, careerRecords(store, owner))
+      }
+      const guidePath = /^\/api\/career\/guides\/([a-z-]+)\/notes$/.exec(path)
+      if (guidePath && (req.method === 'GET' || req.method === 'POST')) {
+        const guide = careerGuides.find((item) => item.id === guidePath[1])
+        if (!guide) return sendError(res, 404, '找不到这个岗位方向。')
+        if (req.method === 'POST') {
+          const fields = await readJson(req)
+          const allowed = new Set(['material', ...guide.questions.map((item) => item.id)])
+          if (!fields || Array.isArray(fields) || typeof fields !== 'object' ||
+            Object.entries(fields).some(([key, value]) => !allowed.has(key) || typeof value !== 'string' || value.length > 4000)) {
+            return sendError(res, 400, '笔记字段无效，每项限 4000 字。')
+          }
+          store.transaction(() => {
+            for (const [key, value] of Object.entries(fields)) {
+              if (value.trim()) store.run(`INSERT INTO career_guide_note (owner, guide, field, content) VALUES (?,?,?,?)
+                ON CONFLICT(owner, guide, field) DO UPDATE SET content=excluded.content`, owner, guide.id, key, value)
+              else store.run('DELETE FROM career_guide_note WHERE owner=? AND guide=? AND field=?', owner, guide.id, key)
+            }
+          })
+        }
+        const rows = store.all('SELECT field, content FROM career_guide_note WHERE owner=? AND guide=?', owner, guide.id)
+        return sendJson(res, 200, { notes: Object.fromEntries(rows.map((row) => [row.field, row.content])) })
       }
 
       if (path === '/api/profile' && req.method === 'GET') return sendJson(res, 200, { profile: JSON.parse(store.get('SELECT profile FROM owner WHERE owner=?', owner)?.profile || '{}') })

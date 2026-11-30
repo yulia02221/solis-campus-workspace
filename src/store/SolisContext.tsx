@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
-import { api, getVersionHistory, type AgentStatus, type Chat, type ChatPanel, type ModelConfig, type Project, type Run, type SolisProfile, type Source, type Task, type VersionDetail, type Workspace } from '../lib/solis'
+import { api, getVersionHistory, readFileBase64, type AgentStatus, type Chat, type ChatPanel, type ModelConfig, type Project, type Run, type SolisProfile, type Source, type Task, type VersionDetail, type Workspace } from '../lib/solis'
 
 interface Material { id: number; version: number; name: string; content: string; created: number }
 interface SourceDetail extends Source { reads: Array<{ id: string; prompt: string; created: number }> }
@@ -47,7 +47,7 @@ interface SolisContextValue {
   toggleProject: (id: string) => void
   refreshWorkspace: () => Promise<void>
   selectChat: (id: string) => void
-  startNew: (projectId?: string) => void
+  startNew: (projectId?: string, initialDraft?: string) => void
   createProject: (name: string) => Promise<Project>
   pinChat: (id: string, pinned: boolean) => Promise<void>
   attachFile: (file: File) => Promise<void>
@@ -200,10 +200,14 @@ export function SolisProvider({ children }: { children: ReactNode }) {
     navigate('/')
   }, [navigate, setSearchParams])
 
-  const startNew = useCallback((projectId = '') => {
+  const startNew = useCallback((projectId = '', initialDraft?: string) => {
     setActiveChatId(null)
     activeChatRef.current = null
     setTargetProjectId(projectId)
+    if (initialDraft !== undefined) {
+      localStorage.setItem(draftKey(null, projectId), initialDraft)
+      setDraftState(initialDraft)
+    }
     setPanel(null)
     setActiveRun(null)
     runIdRef.current = null
@@ -241,12 +245,7 @@ export function SolisProvider({ children }: { children: ReactNode }) {
     const request = ++attachmentRequestRef.current
     if (extractedFile.test(file.name)) {
       if (file.size > 4 * 1024 * 1024) throw new Error('DOCX 或 PDF 附件不能超过 4 MiB。')
-      const base64 = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader()
-        reader.onload = () => resolve(String(reader.result || '').split(',')[1] || '')
-        reader.onerror = () => reject(new Error('附件读取失败。'))
-        reader.readAsDataURL(file)
-      })
+      const base64 = await readFileBase64(file)
       const result = await api<{ attachment: { name: string; text: string; size: number } }>('/api/attachment', { method: 'POST', body: JSON.stringify({ name: file.name, base64 }) })
       if (request === attachmentRequestRef.current) setAttachment({ name: result.attachment.name, text: result.attachment.text, size: result.attachment.size })
       return

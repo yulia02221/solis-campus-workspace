@@ -148,6 +148,56 @@ export class SolisStore {
         UNIQUE(owner, project_key, event_id, title)
       );
       CREATE INDEX IF NOT EXISTS task_owner_domain ON task(owner, domain, created DESC);
+      CREATE TABLE IF NOT EXISTS career_application (
+        owner TEXT NOT NULL REFERENCES owner(owner) ON DELETE CASCADE,
+        id TEXT NOT NULL,
+        company TEXT NOT NULL,
+        position TEXT NOT NULL,
+        stage TEXT NOT NULL,
+        follow_up TEXT NOT NULL DEFAULT '',
+        url TEXT NOT NULL DEFAULT '',
+        updated INTEGER NOT NULL,
+        PRIMARY KEY(owner, id)
+      );
+      CREATE TABLE IF NOT EXISTS career_interview (
+        owner TEXT NOT NULL,
+        id TEXT NOT NULL,
+        application_id TEXT NOT NULL,
+        round TEXT NOT NULL,
+        starts_at TEXT NOT NULL,
+        location TEXT NOT NULL,
+        notes TEXT NOT NULL,
+        PRIMARY KEY(owner, id),
+        FOREIGN KEY(owner, application_id) REFERENCES career_application(owner, id) ON DELETE CASCADE
+      );
+      CREATE TABLE IF NOT EXISTS career_guide_note (
+        owner TEXT NOT NULL REFERENCES owner(owner) ON DELETE CASCADE,
+        guide TEXT NOT NULL,
+        field TEXT NOT NULL,
+        content TEXT NOT NULL,
+        PRIMARY KEY(owner, guide, field)
+      );
+      CREATE TABLE IF NOT EXISTS career_preparation (
+        owner TEXT NOT NULL,
+        application_id TEXT NOT NULL,
+        description TEXT NOT NULL DEFAULT '',
+        reviews TEXT NOT NULL DEFAULT '[]',
+        resume_version TEXT NOT NULL DEFAULT '',
+        resume_text TEXT NOT NULL DEFAULT '',
+        questions TEXT NOT NULL DEFAULT '',
+        PRIMARY KEY(owner, application_id),
+        FOREIGN KEY(owner, application_id) REFERENCES career_application(owner, id) ON DELETE CASCADE
+      );
+      CREATE TABLE IF NOT EXISTS career_resume_file (
+        owner TEXT NOT NULL,
+        application_id TEXT NOT NULL,
+        name TEXT NOT NULL,
+        mime TEXT NOT NULL,
+        text TEXT NOT NULL,
+        body BLOB NOT NULL,
+        PRIMARY KEY(owner, application_id),
+        FOREIGN KEY(owner, application_id) REFERENCES career_application(owner, id) ON DELETE CASCADE
+      );
       CREATE TABLE IF NOT EXISTS memory (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         owner TEXT NOT NULL REFERENCES owner(owner) ON DELETE CASCADE,
