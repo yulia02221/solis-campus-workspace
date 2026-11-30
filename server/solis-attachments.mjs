@@ -40,7 +40,7 @@ async function extractPdf(buffer) {
   return { text: parts.join('').trim(), pages }
 }
 
-export async function extractAttachment(input) {
+export async function extractAttachment(input, { allowEmptyText = false } = {}) {
   const name = String(input?.name || '').trim()
   const extension = name.slice(name.lastIndexOf('.')).toLowerCase()
   if (!['.docx', '.pdf'].includes(extension)) fail('仅支持 DOCX 或文字 PDF 附件。', 415)
@@ -60,7 +60,7 @@ export async function extractAttachment(input) {
     }
   }
   text = String(text || '').replace(/\u0000/g, '').trim()
-  if (!text) fail('没有提取到可读取正文。')
+  if (!text && !allowEmptyText) fail('没有提取到可读取正文。')
   if (Buffer.byteLength(text) > MAX_TEXT_BYTES) fail('附件提取正文超过 512 KiB。', 413)
   return { name, text, size: buffer.length, mime: extension === '.docx' ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' : 'application/pdf', pages }
 }

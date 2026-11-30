@@ -81,6 +81,136 @@ afterEach(async () => {
   if (dataDir) rmSync(dataDir, { recursive: true, force: true })
 })
 
+describe('就业投递记录', () => {
+  it('重复保存会更新同一岗位，每个工作区只能读取和移除自己的记录', async () => {
+    const app = await start()
+    const path = '/api/career/applications'
+    const first = responseCookie(await request(app.base, path), 'solis_local')
+    const second = responseCookie(await request(app.base, path), 'solis_local')
+    const job = { id: 'campus-role', company: '示例公司', position: '数据实习生', stage: '待投递', follow_up: '', url: '' }
+    const post = (cookie: string, body: object, route = path) =>
+      request(app.base, route, { method: 'POST', headers: { Cookie: cookie }, body: JSON.stringify(body) })
+    expect((await post(first, job)).status).toBe(200)
+    const updated = { ...job, stage: '面试中', follow_up: '2027-02-18' }
+    expect((await (await post(first, updated)).json()).applications).toEqual([updated])
+    expect((await post(first, { ...updated, follow_up: '2027-02-31' })).status).toBe(400)
+    expect((await (await request(app.base, path, { headers: { Cookie: second } })).json()).applications).toEqual([])
+    await post(second, { id: job.id }, path + '/remove')
+    expect((await (await request(app.base, path, { headers: { Cookie: first } })).json()).applications).toEqual([updated])
+    expect((await (await post(first, { id: job.id }, path + '/remove')).json()).applications).toEqual([])
+  })
+
+  it('保存多个面试轮次，关联和删除操作受岗位所属工作区限制', async () => {
+    const { base } = await start()
+    const jobs = '/api/career/applications'
+    const meetings = '/api/career/interviews'
+    const owner = responseCookie(await request(base, jobs), 'solis_local')
+    const other = responseCookie(await request(base, jobs), 'solis_local')
+    const post = (path: string, cookie: string, body: object) =>
+      request(base, path, { method: 'POST', headers: { Cookie: cookie }, body: JSON.stringify(body) })
+    const job = { id: 'analyst', company: '校内项目组', position: '数据实习生', stage: '已投递' }
+    const first = { id: 'round-one', application_id: job.id, round: '初面', starts_at: '2027-02-05T02:30:00.000Z', location: '教室 A', notes: '准备漏斗图' }
+    const second = { ...first, id: 'round-two', round: '复面', starts_at: '2027-02-08T02:30:00.000Z' }
+    await post(jobs, owner, job)
+    expect((await post(meetings, other, first)).status).toBe(404)
+    expect((await post(meetings, owner, { ...first, starts_at: '2027-02-31T02:30:00.000Z' })).status).toBe(400)
+    await post(meetings, owner, second)
+    await post(meetings, owner, first)
+    const edited = { ...first, notes: '复盘：先解释分母' }
+    expect((await (await post(meetings, owner, edited)).json()).interviews).toEqual([edited, second])
+    await post(jobs, other, job)
+    await post(meetings, other, first)
+    await post(meetings + '/remove', other, { id: second.id })
+    expect((await (await post(meetings + '/remove', owner, { id: edited.id })).json()).interviews).toEqual([second])
+    expect((await (await post(jobs + '/remove', owner, { id: job.id })).json()).interviews).toEqual([])
+    expect((await (await request(base, jobs, { headers: { Cookie: other } })).json()).interviews).toEqual([first])
+  })
+
+  it('岗位手册按方向与工作区保存，分开保存的答案和简历素材可以合并或清空', async () => {
+    const { base } = await start()
+    const path = '/api/career/guides/analytics/notes'
+    const first = responseCookie(await request(base, path), 'solis_local')
+    const other = responseCookie(await request(base, path), 'solis_local')
+    const save = (body: object) => request(base, path, { method: 'POST', headers: { Cookie: first }, body: JSON.stringify(body) })
+    await save({ material: '漏斗分析练习' })
+    const result = await save({ denominator: '分别核对分子分母' })
+    expect((await result.json()).notes).toEqual({ material: '漏斗分析练习', denominator: '分别核对分子分母' })
+    expect((await save({ unknown: '不存在的题目', material: '不应写入' })).status).toBe(400)
+    expect((await (await save({ denominator: '' })).json()).notes).toEqual({ material: '漏斗分析练习' })
+    expect((await (await request(base, path, { headers: { Cookie: other } })).json()).notes).toEqual({})
+    expect((await (await request(base, '/api/career/guides/frontend/notes', { headers: { Cookie: first } })).json()).notes).toEqual({})
+  })
+
+  it('每家公司的准备稿和简历原件独立存取，旧记录也能准备，不同页签的独立修改可以合并', async () => {
+    const { base } = await start()
+    const jobs = '/api/career/applications'
+    const owner = responseCookie(await request(base, jobs), 'solis_local')
+    const other = responseCookie(await request(base, jobs), 'solis_local')
+    const post = (path: string, body: object, cookie = owner) => request(base, path, { method: 'POST', headers: { Cookie: cookie }, body: JSON.stringify(body) })
+    const get = (path: string, cookie = owner) => request(base, path, { headers: { Cookie: cookie } })
+    const job = { id: 'one', company: '甲公司', position: '数据分析', stage: '已投递' }
+    const jd = '熟悉 SQL，每周到岗四天'
+    await post(jobs, { ...job, description: jd })
+    await post(jobs, { ...job, id: 'two', company: '乙公司' })
+    const prep = jobs + '/one/preparation'
+    const file = jobs + '/one/resume'
+    expect((await (await get(jobs + '/two/preparation')).json()).preparation.description).toBe('')
+    expect((await get(prep, other)).status).toBe(404)
+    expect((await post(prep, { fields: { questions: '别人的笔记' } }, other)).status).toBe(404)
+    const review = { requirement: '熟悉 SQL', status: 'confirmed', evidence: '做过 SQL 漏斗图', source: '数据分析手册' }
+    const bytes = await Packer.toBuffer(new Document({ sections: [{ children: [new Paragraph('SQL 漏斗分析作品')] }] }))
+    const draft = await post(prep, { fields: { resume_version: '校园版' }, reviews: [review], attachment: { name: '校招.docx', base64: bytes.toString('base64') } })
+    expect((await draft.json()).resumeFile).toEqual({ name: '校招.docx', text: 'SQL 漏斗分析作品' })
+    const response = await get(file)
+    expect(response.headers.get('content-disposition')).toContain('attachment')
+    expect(Buffer.from(await response.arrayBuffer())).toEqual(bytes)
+    await post(jobs, job)
+    await Promise.all([post(prep, { fields: { questions: '实习排期？' } }), post(prep, { fields: { resume_text: '项目复盘' } })])
+    expect((await (await get(prep)).json()).preparation).toMatchObject({ description: jd, resume_version: '校园版', reviews: [review], questions: '实习排期？', resume_text: '项目复盘' })
+    expect((await post(prep, { fields: { questions: '错误写入' }, reviews: [{ ...review, evidence: '' }] })).status).toBe(400)
+    await post(jobs, job, other)
+    expect((await get(file, other)).status).toBe(404)
+    expect((await (await get(prep, other)).json()).preparation.reviews).toEqual([])
+    await post(jobs + '/remove', { id: job.id })
+    expect((await get(file)).status).toBe(404)
+    await post(jobs, job)
+    expect((await (await get(prep)).json()).preparation).toMatchObject({ reviews: [], questions: '', description: '' })
+  })
+
+  it('CSV 预览不写库，合并重复链接、补全旧岗位，出错时整批不写入', async () => {
+    const { base } = await start()
+    const jobs = '/api/career/applications'
+    const owner = responseCookie(await request(base, jobs), 'solis_local')
+    const post = (path: string, body: object) => request(base, path, { method: 'POST', headers: { Cookie: owner }, body: JSON.stringify(body) })
+    const get = (path: string) => request(base, path, { headers: { Cookie: owner } })
+    const old = { id: 'keep', company: '已跟进公司', position: '设计实习', stage: '面试中', follow_up: '2027-01-10', url: base + '/keep' }
+    await post(jobs, old)
+    await post(jobs + '/keep/preparation', { fields: { resume_version: '已投版' } })
+    const header = '公司名称,职位名称,link,岗位要求和职责'
+    const analystUrl = base + '/a'
+    const csv = [
+      header,
+      `甲公司,数据实习,${analystUrl},熟悉 SQL`,
+      `甲公司,数据实习,${analystUrl},"熟悉 SQL, Excel\n每周四天"`,
+      `官网名称,设计,${old.url},会做可点击原型`,
+      '乙公司,运营,,写过招新推文',
+    ].join('\r\n')
+    const importCsv = (text: string, preview: boolean) => post(jobs + '/import', { csv: text, preview })
+    const preview = await (await importCsv(csv, true)).json()
+    expect(preview.summary).toMatchObject({ added: 2, enriched: 1, skipped: 1 })
+    expect((await (await get(jobs)).json()).applications).toEqual([old])
+    const result = await (await importCsv(csv, false)).json()
+    expect(result.summary).toEqual(preview.summary)
+    expect(result.applications).toContainEqual(old)
+    const added = result.applications.find((entry: { url: string }) => entry.url === analystUrl)
+    expect((await (await get(jobs + '/' + added.id + '/preparation')).json()).preparation.description).toBe('熟悉 SQL, Excel\n每周四天')
+    expect((await (await get(jobs + '/keep/preparation')).json()).preparation).toMatchObject({ description: '会做可点击原型', resume_version: '已投版' })
+    expect((await (await importCsv(csv, false)).json()).summary).toMatchObject({ added: 0, enriched: 0, skipped: 4 })
+    expect((await importCsv([header, '新公司,运营,,文字', '坏行,开发,javascript:alert,说明'].join('\n'), false)).status).toBe(400)
+    expect((await (await get(jobs)).json()).applications).toHaveLength(3)
+  })
+})
+
 describe('序光 CSV 到真实 Excel 与学习待办', () => {
   it('精确汇总、生成可读取 XLSX，并写入可核验待办', async () => {
     const app = await start()

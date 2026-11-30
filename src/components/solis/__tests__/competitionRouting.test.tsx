@@ -6,6 +6,7 @@ import { SolisSpaces } from '../SolisSpaces'
 
 vi.mock('../LearningSpace', () => ({ LearningSpace: () => <div data-testid="learning-space">学习空间</div> }))
 vi.mock('../CompetitionSpace', () => ({ CompetitionSpace: () => <div data-testid="competition-space">竞赛空间</div> }))
+vi.mock('../CareerSpace', () => ({ CareerSpace: () => <div data-testid="career-space">就业工作台</div> }))
 
 describe('competition routing', () => {
   let container: HTMLDivElement
@@ -47,8 +48,14 @@ describe('competition routing', () => {
     expect(container.querySelector('[data-testid="personal-competition"]')).toBeNull()
   })
 
-  it('leaves study and career spaces on the SOLIS learning route', () => {
+  it('leaves the study space on the learning route', () => {
     render('/spaces?space=study')
     expect(container.querySelector('[data-testid="learning-space"]')).not.toBeNull()
+  })
+
+  it('opens the career workspace from its existing space link', () => {
+    render('/spaces?space=career')
+    expect(container.querySelector('[data-testid="career-space"]')).not.toBeNull()
+    expect(container.querySelector('[data-testid="learning-space"]')).toBeNull()
   })
 })
