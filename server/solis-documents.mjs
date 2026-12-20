@@ -6,7 +6,7 @@ export function safeFilename(name, fallback = '序光产物') {
   return cleaned.slice(0, 120) || fallback
 }
 
-export function parseCsv(input) {
+export function parseCsv(input, { strict = false } = {}) {
   const text = String(input || '').replace(/^\uFEFF/, '')
   const rows = []
   let row = []
@@ -23,6 +23,7 @@ export function parseCsv(input) {
     else if (char === '\n') { row.push(field.replace(/\r$/, '')); rows.push(row); row = []; field = '' }
     else field += char
   }
+  if (strict && quoted) throw new Error('CSV 中有未闭合的双引号。')
   if (field.length || row.length) { row.push(field.replace(/\r$/, '')); rows.push(row) }
   const filtered = rows.filter((entry) => entry.some((cell) => cell.trim() !== ''))
   if (filtered.length > 5001) throw new Error('CSV 最多支持 5000 行数据和一行表头。')

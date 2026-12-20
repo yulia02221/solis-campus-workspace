@@ -47,6 +47,8 @@
 .contest-link .icon:last-child,.contest-deadline .icon:last-child{margin-left:auto;width:15px}.in-competition .rail,.in-competition .mobile-trigger{display:none}
 #competition-module{display:flex;flex:1;min-height:0}#competition-module iframe{border:0;width:100%;height:100%;flex:1;min-width:0}
 @media(max-width:680px){.contest-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.in-competition .topbar .pill{padding:0 7px}.in-competition .topbar{gap:2px}}
+.career-links{margin-top:14px}.career-links>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}.career-links a{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px 12px;border:1px solid #68876c24;border-radius:9px;background:#f8fcf5a8;color:var(--ink);text-decoration:none;font-size:13px}.career-links a:hover{background:#e2eee2}.career-links a .icon{width:14px;height:14px;color:#586f60}
+@media(max-width:660px){.career-links>div{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <link rel="stylesheet" href="assets/solis-panel.css">
 </head>
@@ -187,7 +189,11 @@ function chatPage(){
 }
 function mobileTabs(section){const dom=section==="domain";return `<div class="mobiletabs">${Object.entries(dom?domains:profiles).map(([k,v])=>`<button class="pill ${k===(dom?ui.domain:ui.profile)?"on":""}" data-act="${section}" data-id="${k}">${dom?v.name:v[0]}</button>`).join("")}</div>`}
 function chart(d){const week=ui.range==="week",v=d[ui.range],labels=week?["一","二","三","四","五","六","日"]:["第 1 周","第 2 周","第 3 周","第 4 周"];return `<div class="sectionhead"><h2>${d.chart}</h2><div class="ranges">${["week","month"].map((r,i)=>`<button class="${r===ui.range?"active":""}" data-act="range" data-id="${r}">${i?"月":"周"}</button>`).join("")}</div></div><div class="plot" aria-label="${d.chart}">${v.map((n,i)=>`<div class="barcol" tabindex="0" aria-label="${labels[i]}，${n}${d.unit}"><em>${n}${d.unit}</em><div class="bar" style="--h:${n/Math.max(...v)*77}%"></div><small>${labels[i]}</small></div>`).join("")}</div>`}
-function spacePage(){const d=domains[ui.domain];return `<section class="scrollview"><div class="interior">${mobileTabs("domain")}<div class="hero" style="--photo:url('${d.photo}')"><div><h1>${d.name}空间</h1><p>${d.subtitle}</p><button class="enter" data-act="enterDomain">进入${d.name}模块 ${icon("arrow-up-right")}</button></div></div><div class="stats">${d.metrics.map(([k,n,u,g])=>`<div class="tile"><div class="metrichead">${k}${icon(g)}</div><div class="number">${n}<small>${u}</small></div></div>`).join("")}</div><div class="duo"><div class="card" id="chart">${chart(d)}</div><div class="card"><div class="sectionhead"><h2>${d.list}</h2><small>本周</small></div>${d.items.map(([a,b,c])=>`<div class="activity"><span class="ico">${icon(d.icon)}</span><div><b>${a}</b><small>${b}</small></div><time>${c}</time></div>`).join("")}</div></div><div class="card" id="liveTasks" aria-live="polite"><h2>我的执行待办</h2></div></div></section>`}
+function careerLinks(){
+ const links = [["岗位手册",""],["招聘渠道","&source=channels"],["投递记录","&view=applications"],["面试日程","&view=interviews"]];
+ return `<nav class="card career-links" aria-label="求职工作台"><h2>求职工作台</h2><div>${links.map(([label,query])=>`<a href="workspace.html#/spaces?space=career${query}">${label} ${icon("chevron-right")}</a>`).join("")}</div></nav>`;
+}
+function spacePage(){const d=domains[ui.domain];return `<section class="scrollview"><div class="interior">${mobileTabs("domain")}<div class="hero" style="--photo:url('${d.photo}')"><div><h1>${d.name}空间</h1><p>${d.subtitle}</p><button class="enter" data-act="enterDomain">进入${d.name}模块 ${icon("arrow-up-right")}</button></div></div><div class="stats">${d.metrics.map(([k,n,u,g])=>`<div class="tile"><div class="metrichead">${k}${icon(g)}</div><div class="number">${n}<small>${u}</small></div></div>`).join("")}</div><div class="duo"><div class="card" id="chart">${chart(d)}</div><div class="card"><div class="sectionhead"><h2>${d.list}</h2><small>本周</small></div>${d.items.map(([a,b,c])=>`<div class="activity"><span class="ico">${icon(d.icon)}</span><div><b>${a}</b><small>${b}</small></div><time>${c}</time></div>`).join("")}</div></div>${ui.domain==="career"?careerLinks():""}<div class="card" id="liveTasks" aria-live="polite"><h2>我的执行待办</h2></div></div></section>`}
 function options(values,active){return values.map(v=>`<option ${v===active?"selected":""}>${esc(v)}</option>`).join("")}
 function profilePage(){
  const info=ui.profile==="info",model=ui.profile==="model";
@@ -245,7 +251,7 @@ const actions={
  domain:id=>{ui.domain=id;ui.contestOpen=false;ui.range="week";closeMobile();render()},
  profile:id=>{ui.profile=id;closeMobile();render()},
  range:id=>{ui.range=id;$("#chart").innerHTML=chart(domains[ui.domain])},
- enterDomain:()=>{const n=domains[ui.domain].name;logMemory("查看了"+n+"模块入口");save();modal(n+"模块入口",`<p>${n}模块正在设计中。当前大屏使用示例数据，正式接入后将从这里进入。</p><div class="actions"><button class="primary" data-act="close">返回大屏</button></div>`)},
+ enterDomain:()=>{const n=domains[ui.domain].name;logMemory("查看了"+n+"模块入口");save();if(ui.domain==="career"){location.assign("workspace.html#/spaces?space=career");return}modal(n+"模块入口",`<p>${n}模块正在设计中。当前大屏使用示例数据，正式接入后将从这里进入。</p><div class="actions"><button class="primary" data-act="close">返回大屏</button></div>`)},
  summary:()=>{const open=!(ui.art && panel.page==="overview");setDockOpen(open);if(open)panelReset(ui.chat);renderDock()},
  art:()=>{setDockOpen(!ui.art);if(ui.art)panel.data=null;renderDock()},
  openDoc:id=>openMessageFile(Number(id)),

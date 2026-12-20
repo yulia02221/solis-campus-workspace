@@ -38,6 +38,29 @@ export interface Project {
   created: number
 }
 
+export interface CareerApplication {
+  id: string
+  company: string
+  position: string
+  stage: string
+  follow_up: string
+  url: string
+}
+
+export interface CareerInterview {
+  id: string
+  application_id: string
+  round: string
+  starts_at: string
+  location: string
+  notes: string
+}
+
+export interface CareerRecords {
+  applications: CareerApplication[]
+  interviews: CareerInterview[]
+}
+
 export interface Memory {
   id: number
   text: string
@@ -233,4 +256,12 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
 }
 
 export function fileUrl(id: number) { return `/api/files/${id}?download=1` }
+export function readFileBase64(file: File) {
+  return new Promise<string>((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(String(reader.result || '').split(',')[1] || '')
+    reader.onerror = () => reject(new Error('附件读取失败。'))
+    reader.readAsDataURL(file)
+  })
+}
 export function calendarUrl(id: number) { return `/api/tasks/${id}/calendar` }

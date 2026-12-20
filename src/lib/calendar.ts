@@ -1,5 +1,6 @@
 import { addDays as addCalendarDays, eachDayOfInterval, format, startOfMonth, startOfWeek } from 'date-fns'
 import type { CalendarNode, CalendarNodeOrigin, Competition, CompetitionSchedules } from './types'
+import type { CareerApplication, CareerInterview } from './solis'
 import { addDays, beijingDate, beijingEpoch, isValidHttpUrl } from './dates'
 import { getNodesFor, nodeMeta } from './competitions'
 
@@ -108,6 +109,16 @@ export function buildCalendarIcs(competitions: Competition[], ids: string[], sch
   }
   lines.push('END:VCALENDAR')
   return `${lines.map(foldLine).join('\r\n')}\r\n`
+}
+
+export function buildInterviewIcs(interview: CareerInterview, job: CareerApplication) {
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Solis//Career//ZH', 'BEGIN:VEVENT',
+    `UID:${interview.id}@career.solis.local`, `DTSTAMP:${utcStamp(Date.now())}`, `DTSTART:${utcStamp(Date.parse(interview.starts_at))}`,
+    `SUMMARY:${escapeIcs([job.company, job.position, interview.round].join(' · '))}`]
+  if (interview.location) lines.push('LOCATION:' + escapeIcs(interview.location))
+  if (interview.notes) lines.push('DESCRIPTION:' + escapeIcs(interview.notes))
+  lines.push('END:VEVENT', 'END:VCALENDAR')
+  return lines.map(foldLine).join('\r\n') + '\r\n'
 }
 
 export function downloadText(filename: string, content: string, type = 'text/plain;charset=utf-8') {
